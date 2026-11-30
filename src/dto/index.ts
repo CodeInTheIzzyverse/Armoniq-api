@@ -23,3 +23,7 @@ export * from './favorites';
 export * from './reviews';
 export * from './orders';
 export * from './payments';
+export * from './banners';
+export * from './slides';
+export * from './blog';
+export * from './store-settings';

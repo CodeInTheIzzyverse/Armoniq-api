@@ -28,6 +28,10 @@ import { FavoritesModule } from './modules/favorites/favorites.module';
 import { ReviewsModule } from './modules/reviews/reviews.module';
 import { OrdersModule } from './modules/orders/orders.module';
 import { PaymentsModule } from './modules/payments/payments.module';
+import { BannersModule } from './modules/banners/banners.module';
+import { SlidesModule } from './modules/slides/slides.module';
+import { BlogModule } from './modules/blog/blog.module';
+import { StoreSettingsModule } from './modules/store-settings/store-settings.module';
 import { CloudinaryModule } from './integrations/cloudinary/cloudinary.module';
 import { GoogleMapsModule } from './integrations/google-maps/google-maps.module';
 import { HealthController } from './controllers/health.controller';
@@ -74,6 +78,10 @@ import { SerializationInterceptor } from './interceptors/serialization.intercept
 		ReviewsModule,
 		OrdersModule,
 		PaymentsModule,
+		BannersModule,
+		SlidesModule,
+		BlogModule,
+		StoreSettingsModule,
 	],
 	controllers: [AppController, HealthController],
 	providers: [

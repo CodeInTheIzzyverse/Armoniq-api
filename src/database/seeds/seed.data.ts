@@ -1,3 +1,5 @@
+import { BlogPostStatus } from '../../enums';
+
 export interface SeedCategory {
 	name: string;
 	description: string;
@@ -859,5 +861,157 @@ export const SEED_PRODUCTS: SeedProduct[] = [
 			headjointAndBody: 'Silver-Plated Nickel Silver',
 			mechanism: 'Split E Mechanism, Offset G',
 		},
+	},
+];
+
+export const SEED_STORE_SETTINGS = {
+	storeName: 'Armoniq',
+	slogan: 'Premium Musical Instruments & Pro Audio Equipment',
+	description:
+		'Armoniq is the premier Latin American music store specializing in iconic guitars, studio synthesizers, pro audio interfaces, orchestral woodwinds, and precision accessories.',
+	favicon:
+		'https://res.cloudinary.com/armoniq/image/upload/v1/branding/favicon.ico',
+	headerLogo:
+		'https://res.cloudinary.com/armoniq/image/upload/v1/branding/armoniq-logo-header.png',
+	footerLogo:
+		'https://res.cloudinary.com/armoniq/image/upload/v1/branding/armoniq-logo-footer.png',
+	isotipo:
+		'https://res.cloudinary.com/armoniq/image/upload/v1/branding/armoniq-isotipo.png',
+	contact: {
+		email: 'contact@armoniq.com',
+		phone: '+57 300 987 6543',
+		address: 'Calle 100 # 15-20, Bogotá D.C., Colombia',
+	},
+	socialLinks: {
+		facebook: 'https://facebook.com/armoniqmusic',
+		instagram: 'https://instagram.com/armoniqmusic',
+		twitter: 'https://twitter.com/armoniqmusic',
+		youtube: 'https://youtube.com/@armoniqmusic',
+		tiktok: 'https://tiktok.com/@armoniqmusic',
+	},
+	currency: 'COP',
+};
+
+export const SEED_BANNERS = [
+	{
+		title: 'Black Friday Pro Audio Sale',
+		description:
+			'Up to 35% off on studio monitors, interfaces, and microphones.',
+		image: 'https://res.cloudinary.com/armoniq/image/upload/v1/banners/banner-pro-audio-sale.jpg',
+		link: '/products?category=audio-recording',
+		position: 1,
+		isActive: true,
+	},
+	{
+		title: 'Fender Custom Shop Showcase',
+		description:
+			'Discover legendary Stratocasters and Telecasters in stock.',
+		image: 'https://res.cloudinary.com/armoniq/image/upload/v1/banners/banner-fender-custom.jpg',
+		link: '/products?category=guitars',
+		position: 2,
+		isActive: true,
+	},
+	{
+		title: 'Moog Synthesizers In Stock',
+		description:
+			'Pure analog power. Explore the Sub 37 and Minimoog Model D.',
+		image: 'https://res.cloudinary.com/armoniq/image/upload/v1/banners/banner-moog-synths.jpg',
+		link: '/products?category=keyboards-synths',
+		position: 3,
+		isActive: true,
+	},
+];
+
+export const SEED_SLIDES = [
+	{
+		title: 'Experience The Pure Tone of American Classics',
+		description:
+			'Handcrafted electric and acoustic guitars from Fender, Gibson, and PRS.',
+		image: 'https://res.cloudinary.com/armoniq/image/upload/v1/slides/hero-electric-guitars.jpg',
+		link: '/products?category=guitars',
+		ctaText: 'Explore Guitars',
+		ctaLink: '/products?category=guitars',
+		order: 1,
+		isActive: true,
+	},
+	{
+		title: 'Pro Audio & World-Class Recording Gear',
+		description:
+			'Preamps, tube microphones, and audio interfaces engineered for critical listening.',
+		image: 'https://res.cloudinary.com/armoniq/image/upload/v1/slides/hero-studio-recording.jpg',
+		link: '/products?category=audio-recording',
+		ctaText: 'Shop Studio Gear',
+		ctaLink: '/products?category=audio-recording',
+		order: 2,
+		isActive: true,
+	},
+	{
+		title: 'Synthesizers, Stage Pianos & MIDI Controllers',
+		description:
+			'Unleash sonic exploration with instruments from Nord, Moog, Roland, and Yamaha.',
+		image: 'https://res.cloudinary.com/armoniq/image/upload/v1/slides/hero-synths-keyboards.jpg',
+		link: '/products?category=keyboards-synths',
+		ctaText: 'Explore Keyboards',
+		ctaLink: '/products?category=keyboards-synths',
+		order: 3,
+		isActive: true,
+	},
+];
+
+export const SEED_BLOG_POSTS = [
+	{
+		title: 'The Ultimate Guide to Choosing Your First All-Tube Guitar Amplifier',
+		slug: 'ultimate-guide-first-tube-amplifier',
+		excerpt:
+			'Learn the difference between EL34 and 6L6 tubes, master volumes, attenuators, and how to pick the right wattage for bedroom vs stage.',
+		content: `
+# The Ultimate Guide to Choosing Your First All-Tube Guitar Amplifier
+
+Tube amplifiers have defined the sound of rock, blues, jazz, and modern metal for more than seven decades. The natural compression, harmonic richness, and dynamic touch sensitivity of vacuum tubes remain unmatched by solid-state alternatives.
+
+## Why Choose a Tube Amp?
+When you dig into a tube amp, it pushes back with rich even-order harmonics. Soft pick attacks produce crystalline cleans, while digging in causes the power section to bloom into creamy overdrive.
+
+### Key Considerations:
+1. **Wattage vs. Volume**: A 15-watt tube amp is easily loud enough to play with a live drummer. For home use, look for power scaling down to 1W or 0.1W.
+2. **Preamp vs. Power Tubes**: 12AX7 tubes provide high-gain preamp shaping, while power tubes (such as EL84, EL34, 6V6, 6L6) determine the headroom and low-end tightness.
+3. **Effects Loop**: Essential if you run time-based effects like digital delays and reverbs after high-gain preamp distortion.
+
+Visit Armoniq to test boutique tube amps in person in our soundproof listening room!
+		`,
+		coverImage:
+			'https://res.cloudinary.com/armoniq/image/upload/v1/blog/post-tube-amplifiers.jpg',
+		status: BlogPostStatus.PUBLISHED,
+		tags: ['Guitar Amplifiers', 'Tone Tips', 'Gear Guide'],
+		metaTitle:
+			'Choosing Your First Tube Guitar Amplifier | Armoniq Tone Guide',
+		metaDescription:
+			'Expert guide on tube amplifiers, power tubes, wattage, and tone characteristics for studio and stage.',
+	},
+	{
+		title: 'Analog vs. Digital Synthesizers: Which Is Right For Your Production?',
+		slug: 'analog-vs-digital-synthesizers-production-guide',
+		excerpt:
+			'A deep dive into voltage-controlled oscillators, wavetable synthesis, polyphony, and modern hybrid keyboards.',
+		content: `
+# Analog vs. Digital Synthesizers: Which Is Right For Your Production?
+
+In modern music production, the debate between analog warm drift and digital precision is more vibrant than ever.
+
+## Pure Analog: Discrete Voltage & Organic Warmth
+Instruments like the Moog Subsequent 37 use physical analog oscillators and discrete transistor ladder filters. The slight voltage fluctuation creates micro-detuning that sounds alive and massive in any mix.
+
+## Digital & Wavetable: Endless Sonic Complexity
+Digital synthesizers excel at crystalline pads, complex metallic textures, and massive polyphony (16 to 128 voices). Modern DSP engines can reproduce physical modeling, FM synthesis, and granular sampling that no analog circuit can duplicate.
+
+Explore both worlds in our Synthesizer & Keyboards section at Armoniq.
+		`,
+		coverImage:
+			'https://res.cloudinary.com/armoniq/image/upload/v1/blog/post-analog-vs-digital-synths.jpg',
+		status: BlogPostStatus.PUBLISHED,
+		tags: ['Synthesizers', 'Music Production', 'Sound Design'],
+		metaTitle: 'Analog vs Digital Synthesizers Guide | Armoniq Music',
+		metaDescription:
+			'Comparing analog circuitry and digital DSP synthesis engines for producers and keyboardists.',
 	},
 ];

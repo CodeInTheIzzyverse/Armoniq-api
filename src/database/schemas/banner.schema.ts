@@ -11,6 +11,9 @@ export class Banner {
 	@Prop({ type: String, required: true, trim: true })
 	title!: string;
 
+	@Prop({ type: String, trim: true })
+	description?: string;
+
 	@Prop({ type: String, required: true })
 	image!: string;
 
@@ -28,6 +31,12 @@ export class Banner {
 
 	@Prop({ type: Date })
 	endAt?: Date;
+
+	createdAt!: Date;
+	updatedAt!: Date;
 }
 
 export const BannerSchema = SchemaFactory.createForClass(Banner);
+
+BannerSchema.index({ position: 1, isActive: 1 });
+BannerSchema.index({ createdAt: -1 });

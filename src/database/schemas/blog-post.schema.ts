@@ -15,7 +15,13 @@ export class BlogPost {
 	@Prop({ type: String, required: true, trim: true })
 	title!: string;
 
-	@Prop({ type: String, required: true, unique: true, lowercase: true })
+	@Prop({
+		type: String,
+		required: true,
+		unique: true,
+		lowercase: true,
+		trim: true,
+	})
 	slug!: string;
 
 	@Prop({ type: String, trim: true })
@@ -35,11 +41,25 @@ export class BlogPost {
 	})
 	status!: BlogPostStatus;
 
+	@Prop({ type: [String], default: [] })
+	tags!: string[];
+
+	@Prop({ type: String, trim: true })
+	metaTitle?: string;
+
+	@Prop({ type: String, trim: true })
+	metaDescription?: string;
+
 	@Prop({ type: Date })
 	publishedAt?: Date;
+
+	createdAt!: Date;
+	updatedAt!: Date;
 }
 
 export const BlogPostSchema = SchemaFactory.createForClass(BlogPost);
 
 BlogPostSchema.index({ slug: 1 }, { unique: true });
-BlogPostSchema.index({ status: 1 });
+BlogPostSchema.index({ status: 1, publishedAt: -1 });
+BlogPostSchema.index({ tags: 1 });
+BlogPostSchema.index({ title: 'text', content: 'text', excerpt: 'text' });

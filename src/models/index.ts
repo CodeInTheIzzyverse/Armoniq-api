@@ -39,3 +39,26 @@ export type {
 	OrdersFilterModel,
 } from './order.model';
 export type { PaymentModel, CreatePaymentModel } from './payment.model';
+export type {
+	BannerModel,
+	CreateBannerModel,
+	UpdateBannerModel,
+} from './banner.model';
+export type {
+	SlideModel,
+	CreateSlideModel,
+	UpdateSlideModel,
+} from './slide.model';
+export type {
+	BlogPostModel,
+	BlogPostAuthorModel,
+	CreateBlogPostModel,
+	UpdateBlogPostModel,
+	BlogPostsFilterModel,
+} from './blog-post.model';
+export type {
+	StoreSettingsModel,
+	UpdateStoreSettingsModel,
+	StoreContactModel,
+	StoreSocialLinksModel,
+} from './store-settings.model';
