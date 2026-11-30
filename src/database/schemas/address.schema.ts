@@ -40,6 +40,9 @@ export class Address {
 
 	@Prop({ type: Boolean, default: false })
 	isDefault!: boolean;
+
+	createdAt!: Date;
+	updatedAt!: Date;
 }
 
 export const AddressSchema = SchemaFactory.createForClass(Address);

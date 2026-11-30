@@ -13,6 +13,10 @@ export const API_ROUTES = {
 	USERS: {
 		BASE: 'users',
 		PROFILE: 'profile',
+		ME: 'me',
+		PASSWORD: 'password',
+		CHANGE_PASSWORD: 'change-password',
+		DASHBOARD: 'dashboard',
 	},
 	PRODUCTS: {
 		BASE: 'products',
@@ -34,6 +38,8 @@ export const API_ROUTES = {
 	},
 	ADDRESSES: {
 		BASE: 'addresses',
+		DEFAULT: 'default',
+		VALIDATE: 'validate',
 	},
 	BANNERS: {
 		BASE: 'banners',
