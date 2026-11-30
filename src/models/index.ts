@@ -22,3 +22,12 @@ export type {
 	ProductFilter,
 	ProductSort,
 } from './product.model';
+export type { CartModel, CartItemModel } from './cart.model';
+export type { FavoriteModel } from './favorite.model';
+export type {
+	ReviewModel,
+	ReviewAuthorModel,
+	ReviewSummaryModel,
+	RatingDistributionModel,
+	ReviewsFilterModel,
+} from './review.model';

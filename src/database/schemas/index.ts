@@ -30,3 +30,5 @@ export { StoreSettings, StoreSettingsSchema } from './store-settings.schema';
 export type { StoreSettingsDocument } from './store-settings.schema';
 export { Payment, PaymentSchema } from './payment.schema';
 export type { PaymentDocument } from './payment.schema';
+export { Cart, CartSchema, CartItem, CartItemSchema } from './cart.schema';
+export type { CartDocument } from './cart.schema';

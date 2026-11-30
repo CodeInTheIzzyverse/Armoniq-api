@@ -18,3 +18,6 @@ export * from './addresses';
 export * from './categories';
 export * from './products';
 export * from './media';
+export * from './cart';
+export * from './favorites';
+export * from './reviews';

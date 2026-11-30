@@ -4,6 +4,7 @@ import { UsersService } from '../../../src/services/users.service';
 import { UserRepository } from '../../../src/repositories/user.repository';
 import { RefreshTokenRepository } from '../../../src/repositories/refresh-token.repository';
 import { AddressRepository } from '../../../src/repositories/address.repository';
+import { FavoriteRepository } from '../../../src/repositories/favorite.repository';
 import { UserRole } from '../../../src/enums/user-role.enum';
 import { UserModel } from '../../../src/models/user.model';
 import { vi, describe, it, expect, beforeEach } from 'vitest';
@@ -40,6 +41,10 @@ describe('UsersService', () => {
 		findDefaultByUserId: vi.fn(),
 	};
 
+	const mockFavoriteRepository = {
+		countByUserId: vi.fn(),
+	};
+
 	beforeEach(async () => {
 		const module: TestingModule = await Test.createTestingModule({
 			providers: [
@@ -55,6 +60,10 @@ describe('UsersService', () => {
 				{
 					provide: AddressRepository,
 					useValue: mockAddressRepository,
+				},
+				{
+					provide: FavoriteRepository,
+					useValue: mockFavoriteRepository,
 				},
 			],
 		}).compile();
@@ -174,9 +183,10 @@ describe('UsersService', () => {
 	});
 
 	describe('getDashboard', () => {
-		it('should return profile, address count, and default address', async () => {
+		it('should return profile, address count, default address and favorites count', async () => {
 			mockUserRepository.findById.mockResolvedValue(mockUser);
 			mockAddressRepository.countByUserId.mockResolvedValue(2);
+			mockFavoriteRepository.countByUserId.mockResolvedValue(5);
 			mockAddressRepository.findDefaultByUserId.mockResolvedValue({
 				id: 'addr-1',
 				userId: 'user-1',
@@ -196,6 +206,7 @@ describe('UsersService', () => {
 			expect(dashboard.addressesCount).toBe(2);
 			expect(dashboard.defaultAddress?.id).toBe('addr-1');
 			expect(dashboard.ordersCount).toBe(0);
+			expect(dashboard.favoritesCount).toBe(5);
 		});
 	});
 

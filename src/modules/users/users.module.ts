@@ -10,6 +10,7 @@ import { RefreshTokenRepository } from '../../repositories/refresh-token.reposit
 import { UsersService } from '../../services/users.service';
 import { UsersController } from '../../controllers/users.controller';
 import { AddressesModule } from '../addresses/addresses.module';
+import { FavoritesModule } from '../favorites/favorites.module';
 
 @Module({
 	imports: [
@@ -18,6 +19,7 @@ import { AddressesModule } from '../addresses/addresses.module';
 			{ name: RefreshToken.name, schema: RefreshTokenSchema },
 		]),
 		forwardRef(() => AddressesModule),
+		forwardRef(() => FavoritesModule),
 	],
 	controllers: [UsersController],
 	providers: [UserRepository, RefreshTokenRepository, UsersService],

@@ -13,6 +13,9 @@ export class Favorite {
 
 	@Prop({ type: Types.ObjectId, ref: 'Product', required: true })
 	productId!: Types.ObjectId;
+
+	createdAt!: Date;
+	updatedAt!: Date;
 }
 
 export const FavoriteSchema = SchemaFactory.createForClass(Favorite);

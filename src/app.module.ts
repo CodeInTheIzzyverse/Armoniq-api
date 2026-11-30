@@ -23,6 +23,9 @@ import { AddressesModule } from './modules/addresses/addresses.module';
 import { CategoriesModule } from './modules/categories/categories.module';
 import { ProductsModule } from './modules/products/products.module';
 import { MediaModule } from './modules/media/media.module';
+import { CartModule } from './modules/cart/cart.module';
+import { FavoritesModule } from './modules/favorites/favorites.module';
+import { ReviewsModule } from './modules/reviews/reviews.module';
 import { CloudinaryModule } from './integrations/cloudinary/cloudinary.module';
 import { GoogleMapsModule } from './integrations/google-maps/google-maps.module';
 import { HealthController } from './controllers/health.controller';
@@ -64,6 +67,9 @@ import { SerializationInterceptor } from './interceptors/serialization.intercept
 		ProductsModule,
 		CloudinaryModule,
 		MediaModule,
+		CartModule,
+		FavoritesModule,
+		ReviewsModule,
 	],
 	controllers: [AppController, HealthController],
 	providers: [

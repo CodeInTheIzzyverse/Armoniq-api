@@ -23,8 +23,11 @@ export class Review {
 	@Prop({ type: String, trim: true })
 	comment?: string;
 
-	@Prop({ type: Boolean, default: false })
+	@Prop({ type: Boolean, default: true })
 	isApproved!: boolean;
+
+	createdAt!: Date;
+	updatedAt!: Date;
 }
 
 export const ReviewSchema = SchemaFactory.createForClass(Review);
