@@ -10,7 +10,7 @@ export class ProductImageDto {
 	@IsNotEmpty()
 	url!: string;
 
-	@ApiProperty({ example: 'armoniq/fender-strat' })
+	@ApiProperty({ example: 'armoniq/products/fender-strat' })
 	@IsString()
 	@IsNotEmpty()
 	publicId!: string;
@@ -23,4 +23,33 @@ export class ProductImageDto {
 	@ApiProperty({ example: 0, description: 'Display order index' })
 	@IsNumber()
 	order!: number;
+
+	@ApiPropertyOptional({
+		example: 1200,
+		description: 'Image width in pixels',
+	})
+	@IsOptional()
+	@IsNumber()
+	width?: number;
+
+	@ApiPropertyOptional({
+		example: 800,
+		description: 'Image height in pixels',
+	})
+	@IsOptional()
+	@IsNumber()
+	height?: number;
+
+	@ApiPropertyOptional({ example: 'webp', description: 'Image file format' })
+	@IsOptional()
+	@IsString()
+	format?: string;
+
+	@ApiPropertyOptional({
+		example: 124500,
+		description: 'Image file size in bytes',
+	})
+	@IsOptional()
+	@IsNumber()
+	bytes?: number;
 }

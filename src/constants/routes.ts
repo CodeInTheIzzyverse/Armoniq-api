@@ -58,4 +58,9 @@ export const API_ROUTES = {
 		LIVE: 'live',
 		READY: 'ready',
 	},
+	MEDIA: {
+		BASE: 'media',
+		SIGNATURE: 'signature',
+		DETAILS: 'details',
+	},
 } as const;

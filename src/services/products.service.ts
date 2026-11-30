@@ -3,10 +3,12 @@ import {
 	ConflictException,
 	Injectable,
 	NotFoundException,
+	Optional,
 } from '@nestjs/common';
 import { ProductRepository } from '../repositories/product.repository';
 import { CategoryRepository } from '../repositories/category.repository';
 import { SubcategoryRepository } from '../repositories/subcategory.repository';
+import { MediaService } from './media.service';
 import {
 	CreateProductDto,
 	ProductResponseDto,
@@ -24,6 +26,8 @@ export class ProductsService {
 		private readonly productRepository: ProductRepository,
 		private readonly categoryRepository: CategoryRepository,
 		private readonly subcategoryRepository: SubcategoryRepository,
+		@Optional()
+		private readonly mediaService?: MediaService,
 	) {}
 
 	async create(dto: CreateProductDto): Promise<ProductResponseDto> {
@@ -144,6 +148,13 @@ export class ProductsService {
 			}
 		}
 
+		if (dto.images && this.mediaService && existing.images?.length > 0) {
+			await this.mediaService.cleanupOrphanedProductImages(
+				existing.images,
+				dto.images,
+			);
+		}
+
 		const updated = await this.productRepository.update(id, {
 			...dto,
 			slug,
@@ -167,6 +178,9 @@ export class ProductsService {
 
 		if (hardDelete) {
 			await this.productRepository.delete(id);
+			if (this.mediaService && existing.images?.length > 0) {
+				await this.mediaService.cleanupProductImages(existing.images);
+			}
 		} else {
 			await this.productRepository.softDelete(id);
 		}

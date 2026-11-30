@@ -22,6 +22,8 @@ import { UsersModule } from './modules/users/users.module';
 import { AddressesModule } from './modules/addresses/addresses.module';
 import { CategoriesModule } from './modules/categories/categories.module';
 import { ProductsModule } from './modules/products/products.module';
+import { MediaModule } from './modules/media/media.module';
+import { CloudinaryModule } from './integrations/cloudinary/cloudinary.module';
 import { GoogleMapsModule } from './integrations/google-maps/google-maps.module';
 import { HealthController } from './controllers/health.controller';
 import { HealthService } from './services/health.service';
@@ -60,6 +62,8 @@ import { SerializationInterceptor } from './interceptors/serialization.intercept
 		AddressesModule,
 		CategoriesModule,
 		ProductsModule,
+		CloudinaryModule,
+		MediaModule,
 	],
 	controllers: [AppController, HealthController],
 	providers: [

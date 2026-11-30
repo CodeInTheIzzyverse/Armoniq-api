@@ -12,4 +12,19 @@ export class Image {
 
 	@Prop({ type: Number, required: true })
 	order!: number;
+
+	@Prop({ type: Number })
+	width?: number;
+
+	@Prop({ type: Number })
+	height?: number;
+
+	@Prop({ type: String })
+	format?: string;
+
+	@Prop({ type: Number })
+	bytes?: number;
+
+	@Prop({ type: String })
+	resourceType?: string;
 }

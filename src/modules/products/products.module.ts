@@ -5,6 +5,7 @@ import { ProductRepository } from '../../repositories/product.repository';
 import { ProductsService } from '../../services/products.service';
 import { ProductsController } from '../../controllers/products.controller';
 import { CategoriesModule } from '../categories/categories.module';
+import { MediaModule } from '../media/media.module';
 
 @Module({
 	imports: [
@@ -12,6 +13,7 @@ import { CategoriesModule } from '../categories/categories.module';
 			{ name: Product.name, schema: ProductSchema },
 		]),
 		forwardRef(() => CategoriesModule),
+		MediaModule,
 	],
 	controllers: [ProductsController],
 	providers: [ProductRepository, ProductsService],

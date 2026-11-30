@@ -3,6 +3,11 @@ export interface ProductImageModel {
 	publicId: string;
 	alt?: string;
 	order: number;
+	width?: number;
+	height?: number;
+	format?: string;
+	bytes?: number;
+	resourceType?: string;
 }
 
 export interface ProductModel {

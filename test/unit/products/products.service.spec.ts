@@ -9,6 +9,7 @@ import { ProductsService } from '../../../src/services/products.service';
 import { ProductRepository } from '../../../src/repositories/product.repository';
 import { CategoryRepository } from '../../../src/repositories/category.repository';
 import { SubcategoryRepository } from '../../../src/repositories/subcategory.repository';
+import { MediaService } from '../../../src/services/media.service';
 import { ProductModel } from '../../../src/models/product.model';
 
 describe('ProductsService', () => {
@@ -53,6 +54,11 @@ describe('ProductsService', () => {
 		findById: vi.fn(),
 	};
 
+	const mockMediaService = {
+		cleanupProductImages: vi.fn(),
+		cleanupOrphanedProductImages: vi.fn(),
+	};
+
 	beforeEach(async () => {
 		vi.clearAllMocks();
 
@@ -70,6 +76,10 @@ describe('ProductsService', () => {
 				{
 					provide: SubcategoryRepository,
 					useValue: mockSubcategoryRepository,
+				},
+				{
+					provide: MediaService,
+					useValue: mockMediaService,
 				},
 			],
 		}).compile();
@@ -242,6 +252,31 @@ describe('ProductsService', () => {
 			expect(result.price).toBe(1299.99);
 		});
 
+		it('should clean up orphaned images when images are updated', async () => {
+			const productWithImages = {
+				...mockProduct,
+				images: [
+					{ url: 'url1', publicId: 'img1', order: 0 },
+					{ url: 'url2', publicId: 'img2', order: 1 },
+				],
+			};
+			mockProductRepository.findById.mockResolvedValue(productWithImages);
+			mockProductRepository.update.mockResolvedValue({
+				...productWithImages,
+				images: [{ url: 'url2', publicId: 'img2', order: 0 }],
+			});
+
+			await service.update(mockProduct.id, {
+				images: [{ url: 'url2', publicId: 'img2', order: 0 }],
+			});
+
+			expect(
+				mockMediaService.cleanupOrphanedProductImages,
+			).toHaveBeenCalledWith(productWithImages.images, [
+				{ url: 'url2', publicId: 'img2', order: 0 },
+			]);
+		});
+
 		it('should throw NotFoundException if product to update does not exist', async () => {
 			mockProductRepository.findById.mockResolvedValue(null);
 
@@ -339,14 +374,21 @@ describe('ProductsService', () => {
 			expect(result.message).toContain('deleted successfully');
 		});
 
-		it('should perform hard delete when hardDelete is true', async () => {
-			mockProductRepository.findById.mockResolvedValue(mockProduct);
+		it('should perform hard delete when hardDelete is true and clean up media', async () => {
+			const productWithImages = {
+				...mockProduct,
+				images: [{ url: 'url1', publicId: 'img1', order: 0 }],
+			};
+			mockProductRepository.findById.mockResolvedValue(productWithImages);
 			mockProductRepository.delete.mockResolvedValue(true);
 
 			const result = await service.delete(mockProduct.id, true);
 
 			expect(mockProductRepository.delete).toHaveBeenCalledWith(
 				mockProduct.id,
+			);
+			expect(mockMediaService.cleanupProductImages).toHaveBeenCalledWith(
+				productWithImages.images,
 			);
 			expect(mockProductRepository.softDelete).not.toHaveBeenCalled();
 			expect(result.message).toContain('deleted successfully');
