@@ -25,6 +25,9 @@ export class Subcategory {
 
 	@Prop({ type: Boolean, default: true })
 	isActive!: boolean;
+
+	createdAt!: Date;
+	updatedAt!: Date;
 }
 
 export const SubcategorySchema = SchemaFactory.createForClass(Subcategory);

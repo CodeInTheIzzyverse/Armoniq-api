@@ -4,3 +4,21 @@ export type {
 	CreateAddressModel,
 	UpdateAddressModel,
 } from './address.model';
+export type {
+	CategoryModel,
+	CreateCategoryModel,
+	UpdateCategoryModel,
+} from './category.model';
+export type {
+	SubcategoryModel,
+	CreateSubcategoryModel,
+	UpdateSubcategoryModel,
+} from './subcategory.model';
+export type {
+	ProductModel,
+	CreateProductModel,
+	UpdateProductModel,
+	ProductImageModel,
+	ProductFilter,
+	ProductSort,
+} from './product.model';

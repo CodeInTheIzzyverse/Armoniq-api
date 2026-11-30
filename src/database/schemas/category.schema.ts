@@ -22,6 +22,9 @@ export class Category {
 
 	@Prop({ type: Boolean, default: true })
 	isActive!: boolean;
+
+	createdAt!: Date;
+	updatedAt!: Date;
 }
 
 export const CategorySchema = SchemaFactory.createForClass(Category);

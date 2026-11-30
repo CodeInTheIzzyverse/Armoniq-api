@@ -5,3 +5,4 @@ export {
 	generatePasswordResetToken,
 } from './tokens';
 export { getPaginationOptions } from './pagination';
+export { slugify } from './slug';

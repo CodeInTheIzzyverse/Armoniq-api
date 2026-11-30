@@ -47,6 +47,9 @@ export class Product {
 
 	@Prop({ type: Boolean, default: true })
 	isActive!: boolean;
+
+	createdAt!: Date;
+	updatedAt!: Date;
 }
 
 export const ProductSchema = SchemaFactory.createForClass(Product);
@@ -58,4 +61,4 @@ ProductSchema.index({ isFeatured: 1 });
 ProductSchema.index({ isActive: 1 });
 ProductSchema.index({ price: 1 });
 ProductSchema.index({ rating: 1 });
-ProductSchema.index({ name: 'text' });
+ProductSchema.index({ name: 'text', description: 'text' });

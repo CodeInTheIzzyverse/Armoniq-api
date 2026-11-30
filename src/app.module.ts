@@ -20,6 +20,8 @@ import { DatabaseModule } from './database/database.module';
 import { AuthModule } from './modules/auth/auth.module';
 import { UsersModule } from './modules/users/users.module';
 import { AddressesModule } from './modules/addresses/addresses.module';
+import { CategoriesModule } from './modules/categories/categories.module';
+import { ProductsModule } from './modules/products/products.module';
 import { GoogleMapsModule } from './integrations/google-maps/google-maps.module';
 import { HealthController } from './controllers/health.controller';
 import { HealthService } from './services/health.service';
@@ -56,6 +58,8 @@ import { SerializationInterceptor } from './interceptors/serialization.intercept
 		AuthModule,
 		GoogleMapsModule,
 		AddressesModule,
+		CategoriesModule,
+		ProductsModule,
 	],
 	controllers: [AppController, HealthController],
 	providers: [
