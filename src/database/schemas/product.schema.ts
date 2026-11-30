@@ -54,7 +54,6 @@ export class Product {
 
 export const ProductSchema = SchemaFactory.createForClass(Product);
 
-ProductSchema.index({ slug: 1 }, { unique: true });
 ProductSchema.index({ categoryId: 1 });
 ProductSchema.index({ subcategoryId: 1 });
 ProductSchema.index({ isFeatured: 1 });

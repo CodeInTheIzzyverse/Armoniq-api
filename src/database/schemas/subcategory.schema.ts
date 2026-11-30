@@ -32,5 +32,4 @@ export class Subcategory {
 
 export const SubcategorySchema = SchemaFactory.createForClass(Subcategory);
 
-SubcategorySchema.index({ slug: 1 }, { unique: true });
 SubcategorySchema.index({ categoryId: 1 });
