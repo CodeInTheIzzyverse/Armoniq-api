@@ -38,3 +38,4 @@ export type {
 	OrderCustomerModel,
 	OrdersFilterModel,
 } from './order.model';
+export type { PaymentModel, CreatePaymentModel } from './payment.model';

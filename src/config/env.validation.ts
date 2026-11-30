@@ -78,6 +78,14 @@ class EnvironmentVariables {
 
 	@IsString()
 	@IsOptional()
+	WOMPI_EVENTS_SECRET?: string;
+
+	@IsString()
+	@IsOptional()
+	WOMPI_INTEGRITY_SECRET?: string;
+
+	@IsString()
+	@IsOptional()
 	RESEND_API_KEY?: string;
 
 	@IsString()

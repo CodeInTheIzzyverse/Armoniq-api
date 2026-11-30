@@ -22,3 +22,4 @@ export * from './cart';
 export * from './favorites';
 export * from './reviews';
 export * from './orders';
+export * from './payments';

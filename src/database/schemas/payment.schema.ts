@@ -58,9 +58,14 @@ export class Payment {
 
 	@Prop({ type: Date })
 	paidAt?: Date;
+
+	createdAt!: Date;
+	updatedAt!: Date;
 }
 
 export const PaymentSchema = SchemaFactory.createForClass(Payment);
 
 PaymentSchema.index({ orderId: 1 });
+PaymentSchema.index({ reference: 1 }, { unique: true });
 PaymentSchema.index({ transactionId: 1 });
+PaymentSchema.index({ createdAt: -1 });

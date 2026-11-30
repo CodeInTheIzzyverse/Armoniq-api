@@ -63,4 +63,10 @@ export const API_ROUTES = {
 		SIGNATURE: 'signature',
 		DETAILS: 'details',
 	},
+	PAYMENTS: {
+		BASE: 'payments',
+		INITIATE: 'initiate',
+		ORDER: 'order',
+		WEBHOOK_WOMPI: 'webhook/wompi',
+	},
 } as const;
