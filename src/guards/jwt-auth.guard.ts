@@ -1,4 +1,8 @@
-import { ExecutionContext, Injectable } from '@nestjs/common';
+import {
+	ExecutionContext,
+	Injectable,
+	UnauthorizedException,
+} from '@nestjs/common';
 import { AuthGuard } from '@nestjs/passport';
 import { Request } from 'express';
 import { AUTH_MESSAGES } from '../constants/auth-messages';
@@ -16,14 +20,14 @@ export class JwtAuthGuard extends AuthGuard('jwt') {
 			const authHeader = request.headers?.authorization;
 
 			if (!authHeader) {
-				throw new Error(AUTH_MESSAGES.TOKEN.MISSING);
+				throw new UnauthorizedException(AUTH_MESSAGES.TOKEN.MISSING);
 			}
 
 			if (info?.name === 'TokenExpiredError') {
-				throw new Error(AUTH_MESSAGES.TOKEN.EXPIRED);
+				throw new UnauthorizedException(AUTH_MESSAGES.TOKEN.EXPIRED);
 			}
 
-			throw new Error(AUTH_MESSAGES.TOKEN.INVALID);
+			throw new UnauthorizedException(AUTH_MESSAGES.TOKEN.INVALID);
 		}
 
 		return user;

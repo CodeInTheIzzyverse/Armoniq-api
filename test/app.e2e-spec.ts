@@ -1,29 +1,27 @@
-import { Test, TestingModule } from '@nestjs/testing';
+import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import { INestApplication } from '@nestjs/common';
 import request from 'supertest';
-import { App } from 'supertest/types';
-import { AppModule } from './../src/app.module';
+import { MongoMemoryTestHelper } from './helpers/mongo-memory.helper';
+import { TestAppHelper } from './helpers/test-app.helper';
 
 describe('AppController (e2e)', () => {
-	let app: INestApplication<App>;
+	let app: INestApplication;
 
-	beforeEach(async () => {
-		const moduleFixture: TestingModule = await Test.createTestingModule({
-			imports: [AppModule],
-		}).compile();
-
-		app = moduleFixture.createNestApplication();
-		await app.init();
+	beforeAll(async () => {
+		const mongoUri = await MongoMemoryTestHelper.start();
+		app = await TestAppHelper.create(mongoUri);
 	});
 
-	it('/ (GET)', () => {
-		return request(app.getHttpServer())
-			.get('/')
-			.expect(200)
-			.expect('Hello World!');
-	});
-
-	afterEach(async () => {
+	afterAll(async () => {
 		await app.close();
+		await MongoMemoryTestHelper.stop();
+	});
+
+	it('/api/v1/health (GET)', async () => {
+		const res = await request(app.getHttpServer())
+			.get('/api/v1/health')
+			.expect(200);
+
+		expect(res.body).toHaveProperty('status');
 	});
 });

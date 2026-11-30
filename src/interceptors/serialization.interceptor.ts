@@ -16,11 +16,18 @@ export class SerializationInterceptor implements NestInterceptor {
 	): Observable<unknown> {
 		return next.handle().pipe(
 			map((data: unknown) => {
-				if (data && typeof data === 'object' && 'constructor' in data) {
+				if (
+					data &&
+					typeof data === 'object' &&
+					data.constructor &&
+					data.constructor !== Object &&
+					data.constructor !== Array
+				) {
 					const constructor =
 						data.constructor as ClassConstructor<unknown>;
 					return plainToInstance(constructor, data, {
 						excludeExtraneousValues: true,
+						enableImplicitConversion: true,
 					});
 				}
 				return data;

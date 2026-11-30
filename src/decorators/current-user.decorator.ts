@@ -1,11 +1,6 @@
 import { createParamDecorator, ExecutionContext } from '@nestjs/common';
 import { Request } from 'express';
 
-interface JwtPayload {
-	userId: string;
-	[key: string]: unknown;
-}
-
 /**
  * Extracts the authenticated user from the request.
  * Usage:
@@ -13,12 +8,15 @@ interface JwtPayload {
  *   @CurrentUser('userId') userId: string    → single field
  */
 export const CurrentUser = createParamDecorator(
-	(field: keyof JwtPayload | undefined, ctx: ExecutionContext) => {
+	(field: string | undefined, ctx: ExecutionContext) => {
 		const request = ctx
 			.switchToHttp()
-			.getRequest<Request & { user?: JwtPayload }>();
+			.getRequest<Request & { user?: Record<string, unknown> }>();
 		const user = request.user;
 		if (!user) return null;
+		if (field === 'userId') {
+			return user.userId ?? user.id;
+		}
 		return field ? user[field] : user;
 	},
 );
