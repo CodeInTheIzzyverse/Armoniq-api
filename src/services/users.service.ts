@@ -1,6 +1,15 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
-import { UserRepository } from '../repositories/user.repository';
 import {
+	BadRequestException,
+	Injectable,
+	NotFoundException,
+	Optional,
+} from '@nestjs/common';
+import { UserRepository } from '../repositories/user.repository';
+import { RefreshTokenRepository } from '../repositories/refresh-token.repository';
+import { AddressRepository } from '../repositories/address.repository';
+import {
+	AccountDashboardDto,
+	ChangePasswordDto,
 	UpdateProfileDto,
 	UpdateUserDto,
 	UsersQueryDto,
@@ -9,10 +18,17 @@ import {
 import { PaginatedResponseDto } from '../dto/paginated-response.dto';
 import { UserModel } from '../models/user.model';
 import { getPaginationOptions } from '../utils/pagination';
+import { hashPassword, verifyPassword } from '../utils/password';
 
 @Injectable()
 export class UsersService {
-	constructor(private readonly userRepository: UserRepository) {}
+	constructor(
+		private readonly userRepository: UserRepository,
+		@Optional()
+		private readonly refreshTokenRepository?: RefreshTokenRepository,
+		@Optional()
+		private readonly addressRepository?: AddressRepository,
+	) {}
 
 	async getProfile(userId: string): Promise<UserResponseDto> {
 		const user = await this.userRepository.findById(userId);
@@ -31,6 +47,86 @@ export class UsersService {
 			throw new NotFoundException('User not found');
 		}
 		return this.mapToResponseDto(user);
+	}
+
+	async changePassword(
+		userId: string,
+		changePasswordDto: ChangePasswordDto,
+	): Promise<{ message: string }> {
+		const user = await this.userRepository.findById(userId);
+		if (!user) {
+			throw new NotFoundException('User not found');
+		}
+
+		const isCurrentValid = await verifyPassword(
+			changePasswordDto.currentPassword,
+			user.passwordHash,
+		);
+		if (!isCurrentValid) {
+			throw new BadRequestException('Current password is incorrect');
+		}
+
+		const passwordHash = await hashPassword(changePasswordDto.newPassword);
+		await this.userRepository.update(userId, { passwordHash });
+
+		if (this.refreshTokenRepository) {
+			await this.refreshTokenRepository.revokeAllByUserId(userId);
+		}
+
+		return { message: 'Password changed successfully' };
+	}
+
+	async deactivateOwnAccount(userId: string): Promise<UserResponseDto> {
+		const user = await this.userRepository.update(userId, {
+			isActive: false,
+		});
+		if (!user) {
+			throw new NotFoundException('User not found');
+		}
+
+		if (this.refreshTokenRepository) {
+			await this.refreshTokenRepository.revokeAllByUserId(userId);
+		}
+
+		return this.mapToResponseDto(user);
+	}
+
+	async getDashboard(userId: string): Promise<AccountDashboardDto> {
+		const user = await this.getProfile(userId);
+		let defaultAddress = null;
+		let addressesCount = 0;
+
+		if (this.addressRepository) {
+			addressesCount = await this.addressRepository.countByUserId(userId);
+			const defaultAddr =
+				await this.addressRepository.findDefaultByUserId(userId);
+			if (defaultAddr) {
+				defaultAddress = {
+					id: defaultAddr.id,
+					userId: defaultAddr.userId,
+					name: defaultAddr.name,
+					address: defaultAddr.address,
+					details: defaultAddr.details,
+					city: defaultAddr.city,
+					state: defaultAddr.state,
+					country: defaultAddr.country,
+					postalCode: defaultAddr.postalCode,
+					latitude: defaultAddr.latitude,
+					longitude: defaultAddr.longitude,
+					isDefault: defaultAddr.isDefault,
+					createdAt: defaultAddr.createdAt,
+					updatedAt: defaultAddr.updatedAt,
+				};
+			}
+		}
+
+		return {
+			user,
+			defaultAddress,
+			addressesCount,
+			ordersCount: 0,
+			favoritesCount: 0,
+		};
 	}
 
 	async findAll(

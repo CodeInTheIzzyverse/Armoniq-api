@@ -22,6 +22,9 @@ describe('UsersController', () => {
 	const mockUsersService = {
 		getProfile: vi.fn(),
 		updateProfile: vi.fn(),
+		changePassword: vi.fn(),
+		deactivateOwnAccount: vi.fn(),
+		getDashboard: vi.fn(),
 		findAll: vi.fn(),
 		updateUser: vi.fn(),
 		deactivateUser: vi.fn(),
@@ -60,6 +63,74 @@ describe('UsersController', () => {
 			});
 			const result = await controller.updateProfile('user-1', updateDto);
 			expect(result.firstName).toBe('Jane');
+		});
+	});
+
+	describe('changePassword', () => {
+		it('should change user password via POST', async () => {
+			mockUsersService.changePassword.mockResolvedValue({
+				message: 'Password changed successfully',
+			});
+
+			const dto = {
+				currentPassword: 'OldPassword123!',
+				newPassword: 'NewPassword123!',
+			};
+
+			const result = await controller.changePassword('user-1', dto);
+			expect(result.message).toBe('Password changed successfully');
+			expect(mockUsersService.changePassword).toHaveBeenCalledWith(
+				'user-1',
+				dto,
+			);
+		});
+
+		it('should change user password via PATCH alternative', async () => {
+			mockUsersService.changePassword.mockResolvedValue({
+				message: 'Password changed successfully',
+			});
+
+			const dto = {
+				currentPassword: 'OldPassword123!',
+				newPassword: 'NewPassword123!',
+			};
+
+			const result = await controller.changePasswordPatch('user-1', dto);
+			expect(result.message).toBe('Password changed successfully');
+		});
+	});
+
+	describe('deactivateOwnAccount', () => {
+		it('should allow customer to deactivate their own account', async () => {
+			mockUsersService.deactivateOwnAccount.mockResolvedValue({
+				...mockUserResponse,
+				isActive: false,
+			});
+
+			const result = await controller.deactivateOwnAccount('user-1');
+			expect(result.isActive).toBe(false);
+			expect(mockUsersService.deactivateOwnAccount).toHaveBeenCalledWith(
+				'user-1',
+			);
+		});
+	});
+
+	describe('getDashboard', () => {
+		it('should return customer dashboard', async () => {
+			const mockDashboard = {
+				user: mockUserResponse,
+				defaultAddress: null,
+				addressesCount: 0,
+				ordersCount: 0,
+				favoritesCount: 0,
+			};
+			mockUsersService.getDashboard.mockResolvedValue(mockDashboard);
+
+			const result = await controller.getDashboard('user-1');
+			expect(result).toEqual(mockDashboard);
+			expect(mockUsersService.getDashboard).toHaveBeenCalledWith(
+				'user-1',
+			);
 		});
 	});
 

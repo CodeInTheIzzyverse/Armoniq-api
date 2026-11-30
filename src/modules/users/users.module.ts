@@ -1,16 +1,26 @@
-import { Module } from '@nestjs/common';
+import { Module, forwardRef } from '@nestjs/common';
 import { MongooseModule } from '@nestjs/mongoose';
 import { User, UserSchema } from '../../database/schemas/user.schema';
+import {
+	RefreshToken,
+	RefreshTokenSchema,
+} from '../../database/schemas/refresh-token.schema';
 import { UserRepository } from '../../repositories/user.repository';
+import { RefreshTokenRepository } from '../../repositories/refresh-token.repository';
 import { UsersService } from '../../services/users.service';
 import { UsersController } from '../../controllers/users.controller';
+import { AddressesModule } from '../addresses/addresses.module';
 
 @Module({
 	imports: [
-		MongooseModule.forFeature([{ name: User.name, schema: UserSchema }]),
+		MongooseModule.forFeature([
+			{ name: User.name, schema: UserSchema },
+			{ name: RefreshToken.name, schema: RefreshTokenSchema },
+		]),
+		forwardRef(() => AddressesModule),
 	],
 	controllers: [UsersController],
-	providers: [UserRepository, UsersService],
-	exports: [UserRepository, UsersService],
+	providers: [UserRepository, RefreshTokenRepository, UsersService],
+	exports: [UserRepository, RefreshTokenRepository, UsersService],
 })
 export class UsersModule {}

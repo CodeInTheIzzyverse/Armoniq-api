@@ -1,10 +1,13 @@
 import { Test, TestingModule } from '@nestjs/testing';
-import { NotFoundException } from '@nestjs/common';
+import { BadRequestException, NotFoundException } from '@nestjs/common';
 import { UsersService } from '../../../src/services/users.service';
 import { UserRepository } from '../../../src/repositories/user.repository';
+import { RefreshTokenRepository } from '../../../src/repositories/refresh-token.repository';
+import { AddressRepository } from '../../../src/repositories/address.repository';
 import { UserRole } from '../../../src/enums/user-role.enum';
 import { UserModel } from '../../../src/models/user.model';
 import { vi, describe, it, expect, beforeEach } from 'vitest';
+import * as passwordUtils from '../../../src/utils/password';
 
 describe('UsersService', () => {
 	let service: UsersService;
@@ -15,7 +18,7 @@ describe('UsersService', () => {
 		firstName: 'John',
 		lastName: 'Doe',
 		email: 'john@example.com',
-		passwordHash: 'hash',
+		passwordHash: 'hashed-password',
 		isActive: true,
 		isEmailVerified: true,
 		createdAt: new Date(),
@@ -28,6 +31,15 @@ describe('UsersService', () => {
 		findAll: vi.fn(),
 	};
 
+	const mockRefreshTokenRepository = {
+		revokeAllByUserId: vi.fn(),
+	};
+
+	const mockAddressRepository = {
+		countByUserId: vi.fn(),
+		findDefaultByUserId: vi.fn(),
+	};
+
 	beforeEach(async () => {
 		const module: TestingModule = await Test.createTestingModule({
 			providers: [
@@ -35,6 +47,14 @@ describe('UsersService', () => {
 				{
 					provide: UserRepository,
 					useValue: mockUserRepository,
+				},
+				{
+					provide: RefreshTokenRepository,
+					useValue: mockRefreshTokenRepository,
+				},
+				{
+					provide: AddressRepository,
+					useValue: mockAddressRepository,
 				},
 			],
 		}).compile();
@@ -75,6 +95,107 @@ describe('UsersService', () => {
 			await expect(
 				service.updateProfile('nonexistent', {}),
 			).rejects.toThrow(NotFoundException);
+		});
+	});
+
+	describe('changePassword', () => {
+		it('should verify current password, update hash, and revoke refresh tokens', async () => {
+			mockUserRepository.findById.mockResolvedValue(mockUser);
+			vi.spyOn(passwordUtils, 'verifyPassword').mockResolvedValue(true);
+			vi.spyOn(passwordUtils, 'hashPassword').mockResolvedValue(
+				'new-hash',
+			);
+			mockUserRepository.update.mockResolvedValue({
+				...mockUser,
+				passwordHash: 'new-hash',
+			});
+
+			const result = await service.changePassword('user-1', {
+				currentPassword: 'OldPassword123!',
+				newPassword: 'NewPassword123!',
+			});
+
+			expect(result.message).toBe('Password changed successfully');
+			expect(mockUserRepository.update).toHaveBeenCalledWith('user-1', {
+				passwordHash: 'new-hash',
+			});
+			expect(
+				mockRefreshTokenRepository.revokeAllByUserId,
+			).toHaveBeenCalledWith('user-1');
+		});
+
+		it('should throw BadRequestException if current password is wrong', async () => {
+			mockUserRepository.findById.mockResolvedValue(mockUser);
+			vi.spyOn(passwordUtils, 'verifyPassword').mockResolvedValue(false);
+
+			await expect(
+				service.changePassword('user-1', {
+					currentPassword: 'WrongPassword123!',
+					newPassword: 'NewPassword123!',
+				}),
+			).rejects.toThrow(BadRequestException);
+		});
+
+		it('should throw NotFoundException if user not found', async () => {
+			mockUserRepository.findById.mockResolvedValue(null);
+
+			await expect(
+				service.changePassword('user-999', {
+					currentPassword: 'Password123!',
+					newPassword: 'NewPassword123!',
+				}),
+			).rejects.toThrow(NotFoundException);
+		});
+	});
+
+	describe('deactivateOwnAccount', () => {
+		it('should deactivate account and revoke all refresh tokens', async () => {
+			const deactivatedUser = { ...mockUser, isActive: false };
+			mockUserRepository.update.mockResolvedValue(deactivatedUser);
+
+			const result = await service.deactivateOwnAccount('user-1');
+
+			expect(result.isActive).toBe(false);
+			expect(mockUserRepository.update).toHaveBeenCalledWith('user-1', {
+				isActive: false,
+			});
+			expect(
+				mockRefreshTokenRepository.revokeAllByUserId,
+			).toHaveBeenCalledWith('user-1');
+		});
+
+		it('should throw NotFoundException if user not found', async () => {
+			mockUserRepository.update.mockResolvedValue(null);
+
+			await expect(
+				service.deactivateOwnAccount('user-999'),
+			).rejects.toThrow(NotFoundException);
+		});
+	});
+
+	describe('getDashboard', () => {
+		it('should return profile, address count, and default address', async () => {
+			mockUserRepository.findById.mockResolvedValue(mockUser);
+			mockAddressRepository.countByUserId.mockResolvedValue(2);
+			mockAddressRepository.findDefaultByUserId.mockResolvedValue({
+				id: 'addr-1',
+				userId: 'user-1',
+				name: 'Home',
+				address: 'Calle 100',
+				city: 'Bogotá',
+				state: 'Cundinamarca',
+				country: 'Colombia',
+				isDefault: true,
+				createdAt: new Date(),
+				updatedAt: new Date(),
+			});
+
+			const dashboard = await service.getDashboard('user-1');
+
+			expect(dashboard.user.id).toBe('user-1');
+			expect(dashboard.addressesCount).toBe(2);
+			expect(dashboard.defaultAddress?.id).toBe('addr-1');
+			expect(dashboard.ordersCount).toBe(0);
 		});
 	});
 

@@ -3,8 +3,11 @@ import {
 	Controller,
 	Delete,
 	Get,
+	HttpCode,
+	HttpStatus,
 	Param,
 	Patch,
+	Post,
 	Query,
 	UseGuards,
 } from '@nestjs/common';
@@ -21,6 +24,8 @@ import { Roles } from '../decorators/roles.decorator';
 import { UserRole } from '../enums/user-role.enum';
 import { CurrentUser } from '../decorators/current-user.decorator';
 import {
+	AccountDashboardDto,
+	ChangePasswordDto,
 	UpdateProfileDto,
 	UpdateUserDto,
 	UsersQueryDto,
@@ -28,6 +33,7 @@ import {
 } from '../dto/users';
 import { PaginatedResponseDto } from '../dto/paginated-response.dto';
 import { ApiErrorResponse } from '../dto/api-error-response.dto';
+import { MessageResponseDto } from '../dto/auth';
 
 @ApiTags('Users')
 @Controller('users')
@@ -46,7 +52,7 @@ import { ApiErrorResponse } from '../dto/api-error-response.dto';
 export class UsersController {
 	constructor(private readonly usersService: UsersService) {}
 
-	@Get('me')
+	@Get(['me', 'profile'])
 	@Roles(UserRole.CLIENT, UserRole.ADMIN)
 	@ApiOperation({ summary: 'Get current user profile' })
 	@ApiResponse({
@@ -60,7 +66,7 @@ export class UsersController {
 		return this.usersService.getProfile(userId);
 	}
 
-	@Patch('me')
+	@Patch(['me', 'profile'])
 	@Roles(UserRole.CLIENT, UserRole.ADMIN)
 	@ApiOperation({ summary: 'Update current user profile' })
 	@ApiResponse({
@@ -75,13 +81,84 @@ export class UsersController {
 		return this.usersService.updateProfile(userId, updateProfileDto);
 	}
 
+	@Post(['me/change-password', 'change-password'])
+	@Roles(UserRole.CLIENT, UserRole.ADMIN)
+	@HttpCode(HttpStatus.OK)
+	@ApiOperation({ summary: 'Change current user password' })
+	@ApiResponse({
+		status: 200,
+		description: 'Password changed successfully',
+		type: MessageResponseDto,
+	})
+	@ApiResponse({
+		status: 400,
+		description: 'Current password incorrect or validation error',
+		type: ApiErrorResponse,
+	})
+	async changePassword(
+		@CurrentUser('userId') userId: string,
+		@Body() changePasswordDto: ChangePasswordDto,
+	): Promise<MessageResponseDto> {
+		return this.usersService.changePassword(userId, changePasswordDto);
+	}
+
+	@Patch('me/password')
+	@Roles(UserRole.CLIENT, UserRole.ADMIN)
+	@HttpCode(HttpStatus.OK)
+	@ApiOperation({
+		summary: 'Change current user password (PATCH alternative)',
+	})
+	@ApiResponse({
+		status: 200,
+		description: 'Password changed successfully',
+		type: MessageResponseDto,
+	})
+	@ApiResponse({
+		status: 400,
+		description: 'Current password incorrect or validation error',
+		type: ApiErrorResponse,
+	})
+	async changePasswordPatch(
+		@CurrentUser('userId') userId: string,
+		@Body() changePasswordDto: ChangePasswordDto,
+	): Promise<MessageResponseDto> {
+		return this.usersService.changePassword(userId, changePasswordDto);
+	}
+
+	@Delete(['me', 'profile'])
+	@Roles(UserRole.CLIENT, UserRole.ADMIN)
+	@ApiOperation({ summary: 'Deactivate own customer account' })
+	@ApiResponse({
+		status: 200,
+		description: 'Account deactivated successfully',
+		type: UserResponseDto,
+	})
+	async deactivateOwnAccount(
+		@CurrentUser('userId') userId: string,
+	): Promise<UserResponseDto> {
+		return this.usersService.deactivateOwnAccount(userId);
+	}
+
+	@Get(['me/dashboard', 'dashboard', 'me/summary'])
+	@Roles(UserRole.CLIENT, UserRole.ADMIN)
+	@ApiOperation({ summary: 'Get customer account dashboard summary' })
+	@ApiResponse({
+		status: 200,
+		description: 'Customer account dashboard retrieved successfully',
+		type: AccountDashboardDto,
+	})
+	async getDashboard(
+		@CurrentUser('userId') userId: string,
+	): Promise<AccountDashboardDto> {
+		return this.usersService.getDashboard(userId);
+	}
+
 	@Get()
 	@Roles(UserRole.ADMIN)
 	@ApiOperation({ summary: 'Get all users (Admin only)' })
 	@ApiResponse({
 		status: 200,
 		description: 'Users retrieved successfully',
-		// Swagger doesn't fully support generics in decorators easily, so we skip full type here
 	})
 	async findAll(
 		@Query() query: UsersQueryDto,
