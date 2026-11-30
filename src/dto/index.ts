@@ -21,3 +21,4 @@ export * from './media';
 export * from './cart';
 export * from './favorites';
 export * from './reviews';
+export * from './orders';

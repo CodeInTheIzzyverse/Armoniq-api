@@ -31,3 +31,10 @@ export type {
 	RatingDistributionModel,
 	ReviewsFilterModel,
 } from './review.model';
+export type {
+	OrderModel,
+	OrderItemModel,
+	AddressSnapshotModel,
+	OrderCustomerModel,
+	OrdersFilterModel,
+} from './order.model';

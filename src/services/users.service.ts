@@ -8,6 +8,7 @@ import { UserRepository } from '../repositories/user.repository';
 import { RefreshTokenRepository } from '../repositories/refresh-token.repository';
 import { AddressRepository } from '../repositories/address.repository';
 import { FavoriteRepository } from '../repositories/favorite.repository';
+import { OrderRepository } from '../repositories/order.repository';
 import {
 	AccountDashboardDto,
 	ChangePasswordDto,
@@ -31,6 +32,8 @@ export class UsersService {
 		private readonly addressRepository?: AddressRepository,
 		@Optional()
 		private readonly favoriteRepository?: FavoriteRepository,
+		@Optional()
+		private readonly orderRepository?: OrderRepository,
 	) {}
 
 	async getProfile(userId: string): Promise<UserResponseDto> {
@@ -129,11 +132,16 @@ export class UsersService {
 				await this.favoriteRepository.countByUserId(userId);
 		}
 
+		let ordersCount = 0;
+		if (this.orderRepository) {
+			ordersCount = await this.orderRepository.countByUserId(userId);
+		}
+
 		return {
 			user,
 			defaultAddress,
 			addressesCount,
-			ordersCount: 0,
+			ordersCount,
 			favoritesCount,
 		};
 	}

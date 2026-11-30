@@ -26,6 +26,7 @@ import { MediaModule } from './modules/media/media.module';
 import { CartModule } from './modules/cart/cart.module';
 import { FavoritesModule } from './modules/favorites/favorites.module';
 import { ReviewsModule } from './modules/reviews/reviews.module';
+import { OrdersModule } from './modules/orders/orders.module';
 import { CloudinaryModule } from './integrations/cloudinary/cloudinary.module';
 import { GoogleMapsModule } from './integrations/google-maps/google-maps.module';
 import { HealthController } from './controllers/health.controller';
@@ -70,6 +71,7 @@ import { SerializationInterceptor } from './interceptors/serialization.intercept
 		CartModule,
 		FavoritesModule,
 		ReviewsModule,
+		OrdersModule,
 	],
 	controllers: [AppController, HealthController],
 	providers: [

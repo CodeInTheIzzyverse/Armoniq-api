@@ -11,6 +11,7 @@ import { UsersService } from '../../services/users.service';
 import { UsersController } from '../../controllers/users.controller';
 import { AddressesModule } from '../addresses/addresses.module';
 import { FavoritesModule } from '../favorites/favorites.module';
+import { OrdersModule } from '../orders/orders.module';
 
 @Module({
 	imports: [
@@ -20,6 +21,7 @@ import { FavoritesModule } from '../favorites/favorites.module';
 		]),
 		forwardRef(() => AddressesModule),
 		forwardRef(() => FavoritesModule),
+		forwardRef(() => OrdersModule),
 	],
 	controllers: [UsersController],
 	providers: [UserRepository, RefreshTokenRepository, UsersService],

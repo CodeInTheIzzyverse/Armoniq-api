@@ -55,7 +55,16 @@ export class Order {
 	trackingNumber?: string;
 
 	@Prop({ type: String, trim: true })
+	shippingCarrier?: string;
+
+	@Prop({ type: String, trim: true })
+	cancelledReason?: string;
+
+	@Prop({ type: String, trim: true })
 	notes?: string;
+
+	createdAt!: Date;
+	updatedAt!: Date;
 }
 
 export const OrderSchema = SchemaFactory.createForClass(Order);

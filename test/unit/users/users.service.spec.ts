@@ -5,6 +5,7 @@ import { UserRepository } from '../../../src/repositories/user.repository';
 import { RefreshTokenRepository } from '../../../src/repositories/refresh-token.repository';
 import { AddressRepository } from '../../../src/repositories/address.repository';
 import { FavoriteRepository } from '../../../src/repositories/favorite.repository';
+import { OrderRepository } from '../../../src/repositories/order.repository';
 import { UserRole } from '../../../src/enums/user-role.enum';
 import { UserModel } from '../../../src/models/user.model';
 import { vi, describe, it, expect, beforeEach } from 'vitest';
@@ -45,6 +46,10 @@ describe('UsersService', () => {
 		countByUserId: vi.fn(),
 	};
 
+	const mockOrderRepository = {
+		countByUserId: vi.fn(),
+	};
+
 	beforeEach(async () => {
 		const module: TestingModule = await Test.createTestingModule({
 			providers: [
@@ -64,6 +69,10 @@ describe('UsersService', () => {
 				{
 					provide: FavoriteRepository,
 					useValue: mockFavoriteRepository,
+				},
+				{
+					provide: OrderRepository,
+					useValue: mockOrderRepository,
 				},
 			],
 		}).compile();
@@ -187,6 +196,7 @@ describe('UsersService', () => {
 			mockUserRepository.findById.mockResolvedValue(mockUser);
 			mockAddressRepository.countByUserId.mockResolvedValue(2);
 			mockFavoriteRepository.countByUserId.mockResolvedValue(5);
+			mockOrderRepository.countByUserId.mockResolvedValue(3);
 			mockAddressRepository.findDefaultByUserId.mockResolvedValue({
 				id: 'addr-1',
 				userId: 'user-1',
@@ -205,7 +215,7 @@ describe('UsersService', () => {
 			expect(dashboard.user.id).toBe('user-1');
 			expect(dashboard.addressesCount).toBe(2);
 			expect(dashboard.defaultAddress?.id).toBe('addr-1');
-			expect(dashboard.ordersCount).toBe(0);
+			expect(dashboard.ordersCount).toBe(3);
 			expect(dashboard.favoritesCount).toBe(5);
 		});
 	});
