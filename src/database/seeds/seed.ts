@@ -265,14 +265,16 @@ export async function runSeed(): Promise<void> {
 		);
 
 		// 2. Seed Addresses
-		console.log('Seeding customer addresses...');
+		console.log(
+			'Seeding customer addresses with accurate geocoding coordinates...',
+		);
 		const [carlosHomeAddr, carlosStudioAddr, lauraHomeAddr] =
 			await Promise.all([
 				AddressModel.create({
 					userId: carlosUser._id,
 					name: 'Casa Bogotá',
 					address: 'Carrera 15 # 85-30',
-					details: 'Apto 402, Torre B',
+					details: 'Apto 402, Torre B, Barrio Antiguo Country',
 					city: 'Bogotá',
 					state: 'Cundinamarca',
 					country: 'Colombia',
@@ -285,7 +287,7 @@ export async function runSeed(): Promise<void> {
 					userId: carlosUser._id,
 					name: 'Estudio de Grabación',
 					address: 'Calle 72 # 10-34',
-					details: 'Local 105',
+					details: 'Local 105, Edificio La Gran Vía',
 					city: 'Bogotá',
 					state: 'Cundinamarca',
 					country: 'Colombia',
@@ -307,8 +309,49 @@ export async function runSeed(): Promise<void> {
 					longitude: -75.5678,
 					isDefault: true,
 				}),
+				AddressModel.create({
+					userId: lauraUser._id,
+					name: 'Academia Musical Envigado',
+					address: 'Carrera 43A # 31 Sur-50',
+					details: 'Piso 2, Salón 204',
+					city: 'Envigado',
+					state: 'Antioquia',
+					country: 'Colombia',
+					postalCode: '055422',
+					latitude: 6.1705,
+					longitude: -75.5861,
+					isDefault: false,
+				}),
+				AddressModel.create({
+					userId: adminUser._id,
+					name: 'Sede Principal Armoniq Bogotá',
+					address: 'Calle 100 # 15-20',
+					details: 'Torre Empresarial 100, Oficina 801',
+					city: 'Bogotá',
+					state: 'Cundinamarca',
+					country: 'Colombia',
+					postalCode: '110221',
+					latitude: 4.6854,
+					longitude: -74.0537,
+					isDefault: true,
+				}),
+				AddressModel.create({
+					userId: adminUser._id,
+					name: 'Centro Logístico Occidente Cali',
+					address: 'Avenida 6N # 26N-45',
+					details: 'Bodega 12, Parque Industrial Norte',
+					city: 'Cali',
+					state: 'Valle del Cauca',
+					country: 'Colombia',
+					postalCode: '760046',
+					latitude: 3.4682,
+					longitude: -76.5298,
+					isDefault: false,
+				}),
 			]);
-		console.log('Seeded 3 addresses.');
+		console.log(
+			'Seeded 6 diverse customer & warehouse addresses across Colombia.',
+		);
 
 		// 3. Seed Categories & Subcategories
 		console.log('Seeding categories and subcategories with images...');

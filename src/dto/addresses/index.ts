@@ -3,3 +3,8 @@ export * from './update-address.dto';
 export * from './address-response.dto';
 export * from './validate-address.dto';
 export * from './address-validation-response.dto';
+export * from './geocode-query.dto';
+export * from './reverse-geocode-query.dto';
+export * from './autocomplete-query.dto';
+export * from './autocomplete-response.dto';
+export * from './place-details-response.dto';

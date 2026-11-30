@@ -1,10 +1,18 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { AddressRepository } from '../repositories/address.repository';
-import { GoogleMapsService } from '../integrations/google-maps/google-maps.service';
+import {
+	GeocodeResult,
+	GoogleMapsService,
+} from '../integrations/google-maps/google-maps.service';
 import {
 	AddressResponseDto,
 	AddressValidationResponseDto,
+	AutocompletePredictionDto,
+	AutocompleteQueryDto,
 	CreateAddressDto,
+	GeocodeQueryDto,
+	PlaceDetailsResponseDto,
+	ReverseGeocodeQueryDto,
 	UpdateAddressDto,
 	ValidateAddressDto,
 } from '../dto/addresses';
@@ -29,29 +37,58 @@ export class AddressesService {
 			await this.addressRepository.unsetDefault(userId);
 		}
 
+		let address = dto.address;
+		let city = dto.city;
+		let state = dto.state;
+		let country = dto.country;
+		let postalCode = dto.postalCode;
 		let latitude = dto.latitude;
 		let longitude = dto.longitude;
 
-		if (latitude === undefined || longitude === undefined) {
+		const needsGeocode =
+			dto.normalize || latitude === undefined || longitude === undefined;
+
+		if (needsGeocode) {
 			const query = [dto.address, dto.city, dto.state, dto.country]
 				.filter(Boolean)
 				.join(', ');
 			const geocoded = await this.googleMapsService.geocode(query);
 			if (geocoded) {
-				latitude = geocoded.latitude;
-				longitude = geocoded.longitude;
+				if (latitude === undefined || dto.normalize) {
+					latitude = geocoded.latitude;
+				}
+				if (longitude === undefined || dto.normalize) {
+					longitude = geocoded.longitude;
+				}
+				if (dto.normalize && geocoded.components) {
+					if (geocoded.components.street) {
+						address = geocoded.components.street;
+					}
+					if (geocoded.components.city) {
+						city = geocoded.components.city;
+					}
+					if (geocoded.components.state) {
+						state = geocoded.components.state;
+					}
+					if (geocoded.components.country) {
+						country = geocoded.components.country;
+					}
+					if (geocoded.components.postalCode) {
+						postalCode = geocoded.components.postalCode;
+					}
+				}
 			}
 		}
 
 		const created = await this.addressRepository.create({
 			userId,
 			name: dto.name,
-			address: dto.address,
+			address,
 			details: dto.details,
-			city: dto.city,
-			state: dto.state,
-			country: dto.country,
-			postalCode: dto.postalCode,
+			city,
+			state,
+			country,
+			postalCode,
 			latitude,
 			longitude,
 			isDefault: shouldBeDefault,
@@ -103,11 +140,21 @@ export class AddressesService {
 			dto.latitude !== undefined ? dto.latitude : existing.latitude;
 		let longitude =
 			dto.longitude !== undefined ? dto.longitude : existing.longitude;
+		let city = dto.city;
+		let state = dto.state;
+		let country = dto.country;
+		let postalCode = dto.postalCode;
+		let address = dto.address;
+
+		const hasAddressUpdate = Boolean(
+			dto.address || dto.city || dto.state || dto.country,
+		);
 
 		if (
-			dto.latitude === undefined &&
-			dto.longitude === undefined &&
-			(dto.address || dto.city || dto.state || dto.country)
+			dto.normalize ||
+			(hasAddressUpdate &&
+				dto.latitude === undefined &&
+				dto.longitude === undefined)
 		) {
 			const query = [
 				dto.address || existing.address,
@@ -121,11 +168,34 @@ export class AddressesService {
 			if (geocoded) {
 				latitude = geocoded.latitude;
 				longitude = geocoded.longitude;
+
+				if (dto.normalize && geocoded.components) {
+					if (geocoded.components.street && !dto.address) {
+						address = geocoded.components.street;
+					}
+					if (geocoded.components.city && !dto.city) {
+						city = geocoded.components.city;
+					}
+					if (geocoded.components.state && !dto.state) {
+						state = geocoded.components.state;
+					}
+					if (geocoded.components.country && !dto.country) {
+						country = geocoded.components.country;
+					}
+					if (geocoded.components.postalCode && !dto.postalCode) {
+						postalCode = geocoded.components.postalCode;
+					}
+				}
 			}
 		}
 
 		const updated = await this.addressRepository.update(id, userId, {
 			...dto,
+			address: address ?? dto.address,
+			city: city ?? dto.city,
+			state: state ?? dto.state,
+			country: country ?? dto.country,
+			postalCode: postalCode ?? dto.postalCode,
 			latitude,
 			longitude,
 		});
@@ -184,6 +254,44 @@ export class AddressesService {
 		dto: ValidateAddressDto,
 	): Promise<AddressValidationResponseDto> {
 		return this.googleMapsService.validateAddress(dto);
+	}
+
+	async geocode(dto: GeocodeQueryDto): Promise<GeocodeResult | null> {
+		return this.googleMapsService.geocode(dto.address, dto.region);
+	}
+
+	async reverseGeocode(
+		dto: ReverseGeocodeQueryDto,
+	): Promise<GeocodeResult | null> {
+		return this.googleMapsService.reverseGeocode(
+			dto.latitude,
+			dto.longitude,
+		);
+	}
+
+	async autocomplete(
+		dto: AutocompleteQueryDto,
+	): Promise<AutocompletePredictionDto[]> {
+		return this.googleMapsService.autocomplete(dto.input, {
+			sessionToken: dto.sessionToken,
+			country: dto.country,
+		});
+	}
+
+	async getPlaceDetails(
+		placeId: string,
+		sessionToken?: string,
+	): Promise<PlaceDetailsResponseDto | null> {
+		const details = await this.googleMapsService.getPlaceDetails(
+			placeId,
+			sessionToken,
+		);
+		if (!details) {
+			throw new NotFoundException(
+				`Place details not found for place ID: ${placeId}`,
+			);
+		}
+		return details;
 	}
 
 	private mapToResponseDto(address: AddressModel): AddressResponseDto {

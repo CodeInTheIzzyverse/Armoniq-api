@@ -30,6 +30,10 @@ describe('AddressesController', () => {
 		remove: vi.fn(),
 		setDefault: vi.fn(),
 		validateAddress: vi.fn(),
+		geocode: vi.fn(),
+		reverseGeocode: vi.fn(),
+		autocomplete: vi.fn(),
+		getPlaceDetails: vi.fn(),
 	};
 
 	beforeEach(async () => {
@@ -108,7 +112,7 @@ describe('AddressesController', () => {
 	});
 
 	describe('findOne', () => {
-		it('should return address by id', async () => {
+		it('should return address by ID', async () => {
 			mockAddressesService.findOne.mockResolvedValue(mockAddressResponse);
 
 			const result = await controller.findOne('user-1', 'addr-1');
@@ -122,25 +126,25 @@ describe('AddressesController', () => {
 	});
 
 	describe('update', () => {
-		it('should update address', async () => {
-			const updated = { ...mockAddressResponse, name: 'Office' };
+		it('should update an address', async () => {
+			const updated = { ...mockAddressResponse, name: 'Work' };
 			mockAddressesService.update.mockResolvedValue(updated);
 
 			const result = await controller.update('user-1', 'addr-1', {
-				name: 'Office',
+				name: 'Work',
 			});
 
-			expect(result.name).toBe('Office');
+			expect(result).toBe(updated);
 			expect(mockAddressesService.update).toHaveBeenCalledWith(
 				'addr-1',
 				'user-1',
-				{ name: 'Office' },
+				{ name: 'Work' },
 			);
 		});
 	});
 
 	describe('remove', () => {
-		it('should delete address', async () => {
+		it('should delete an address', async () => {
 			mockAddressesService.remove.mockResolvedValue({
 				message: 'Address deleted successfully',
 			});
@@ -203,6 +207,96 @@ describe('AddressesController', () => {
 			expect(mockAddressesService.validateAddress).toHaveBeenCalledWith({
 				address: 'Calle 100',
 			});
+		});
+	});
+
+	describe('geocode', () => {
+		it('should return geocode results', async () => {
+			const geocodeResult = {
+				latitude: 4.6723,
+				longitude: -74.0561,
+				formattedAddress: 'Cra 15 # 85-30, Bogotá',
+			};
+			mockAddressesService.geocode.mockResolvedValue(geocodeResult);
+
+			const result = await controller.geocode({
+				address: 'Cra 15 # 85-30, Bogotá',
+				region: 'co',
+			});
+
+			expect(result).toBe(geocodeResult);
+			expect(mockAddressesService.geocode).toHaveBeenCalledWith({
+				address: 'Cra 15 # 85-30, Bogotá',
+				region: 'co',
+			});
+		});
+	});
+
+	describe('reverseGeocode', () => {
+		it('should return reverse geocode results', async () => {
+			const reverseResult = {
+				latitude: 4.6723,
+				longitude: -74.0561,
+				formattedAddress: 'Cra 15 # 85-30, Bogotá',
+			};
+			mockAddressesService.reverseGeocode.mockResolvedValue(
+				reverseResult,
+			);
+
+			const result = await controller.reverseGeocode({
+				latitude: 4.6723,
+				longitude: -74.0561,
+			});
+
+			expect(result).toBe(reverseResult);
+			expect(mockAddressesService.reverseGeocode).toHaveBeenCalledWith({
+				latitude: 4.6723,
+				longitude: -74.0561,
+			});
+		});
+	});
+
+	describe('autocomplete', () => {
+		it('should return autocomplete predictions', async () => {
+			const predictions = [
+				{
+					placeId: 'pred-1',
+					description: 'Cra 15, Bogotá',
+					mainText: 'Cra 15',
+				},
+			];
+			mockAddressesService.autocomplete.mockResolvedValue(predictions);
+
+			const result = await controller.autocomplete({
+				input: 'Cra 15',
+				sessionToken: 'token-1',
+			});
+
+			expect(result).toBe(predictions);
+			expect(mockAddressesService.autocomplete).toHaveBeenCalledWith({
+				input: 'Cra 15',
+				sessionToken: 'token-1',
+			});
+		});
+	});
+
+	describe('getPlaceDetails', () => {
+		it('should return place details', async () => {
+			const details = {
+				placeId: 'p-1',
+				formattedAddress: 'Cra 15 # 85-30, Bogotá',
+				latitude: 4.6723,
+				longitude: -74.0561,
+			};
+			mockAddressesService.getPlaceDetails.mockResolvedValue(details);
+
+			const result = await controller.getPlaceDetails('p-1', 'session-1');
+
+			expect(result).toBe(details);
+			expect(mockAddressesService.getPlaceDetails).toHaveBeenCalledWith(
+				'p-1',
+				'session-1',
+			);
 		});
 	});
 });

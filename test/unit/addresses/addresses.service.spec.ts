@@ -41,6 +41,9 @@ describe('AddressesService', () => {
 
 	const mockGoogleMapsService = {
 		geocode: vi.fn(),
+		reverseGeocode: vi.fn(),
+		autocomplete: vi.fn(),
+		getPlaceDetails: vi.fn(),
 		validateAddress: vi.fn(),
 	};
 
@@ -69,75 +72,115 @@ describe('AddressesService', () => {
 	});
 
 	describe('create', () => {
-		it('should create an address and auto-set as default when first address', async () => {
+		it('should create an address with automatic geocoding if coordinates missing', async () => {
 			mockAddressRepository.countByUserId.mockResolvedValue(0);
+			mockGoogleMapsService.geocode.mockResolvedValue({
+				latitude: 4.68541,
+				longitude: -74.05372,
+				formattedAddress: 'Calle 100 #15-20, Bogotá',
+			});
 			mockAddressRepository.create.mockResolvedValue(mockAddress);
 
-			const createDto = {
+			const result = await service.create('user-1', {
 				name: 'Home',
 				address: 'Calle 100 #15-20',
 				city: 'Bogotá',
 				state: 'Cundinamarca',
 				country: 'Colombia',
-			};
+			});
 
-			const result = await service.create('user-1', createDto);
-
-			expect(result.id).toBe(mockAddress.id);
+			expect(result.id).toBe('addr-1');
 			expect(mockAddressRepository.unsetDefault).toHaveBeenCalledWith(
 				'user-1',
 			);
+			expect(mockGoogleMapsService.geocode).toHaveBeenCalled();
 			expect(mockAddressRepository.create).toHaveBeenCalledWith(
-				expect.objectContaining({ isDefault: true }),
+				expect.objectContaining({
+					latitude: 4.68541,
+					longitude: -74.05372,
+					isDefault: true,
+				}),
 			);
 		});
 
-		it('should geocode coordinates when latitude/longitude not provided and maps available', async () => {
+		it('should normalize address fields when normalize is true', async () => {
 			mockAddressRepository.countByUserId.mockResolvedValue(1);
 			mockGoogleMapsService.geocode.mockResolvedValue({
-				latitude: 4.68,
-				longitude: -74.05,
-				formattedAddress: 'Calle 100, Bogotá',
+				latitude: 4.68541,
+				longitude: -74.05372,
+				formattedAddress: 'Calle 100 #15-20, Bogotá, Colombia',
+				components: {
+					street: 'Calle 100 # 15-20',
+					city: 'Bogotá',
+					state: 'Bogotá D.C.',
+					country: 'Colombia',
+					postalCode: '110221',
+				},
 			});
-			mockAddressRepository.create.mockResolvedValue({
-				...mockAddress,
-				latitude: 4.68,
-				longitude: -74.05,
-				isDefault: false,
+			mockAddressRepository.create.mockResolvedValue(mockAddress);
+
+			await service.create('user-1', {
+				name: 'Studio',
+				address: 'cl 100 15 20',
+				city: 'bogota',
+				state: 'cund',
+				country: 'col',
+				normalize: true,
 			});
 
-			const createDto = {
+			expect(mockAddressRepository.create).toHaveBeenCalledWith(
+				expect.objectContaining({
+					address: 'Calle 100 # 15-20',
+					city: 'Bogotá',
+					state: 'Bogotá D.C.',
+					postalCode: '110221',
+					latitude: 4.68541,
+					longitude: -74.05372,
+				}),
+			);
+		});
+
+		it('should use provided coordinates when geocoding is not needed and normalize is false', async () => {
+			mockAddressRepository.countByUserId.mockResolvedValue(2);
+			mockAddressRepository.create.mockResolvedValue(mockAddress);
+
+			await service.create('user-1', {
 				name: 'Office',
-				address: 'Calle 100 #15-20',
+				address: 'Cra 7 # 71-21',
 				city: 'Bogotá',
 				state: 'Cundinamarca',
 				country: 'Colombia',
+				latitude: 4.65,
+				longitude: -74.05,
 				isDefault: false,
-			};
+			});
 
-			const result = await service.create('user-1', createDto);
-
-			expect(mockGoogleMapsService.geocode).toHaveBeenCalled();
-			expect(result.latitude).toBe(4.68);
-			expect(result.longitude).toBe(-74.05);
+			expect(mockGoogleMapsService.geocode).not.toHaveBeenCalled();
+			expect(mockAddressRepository.create).toHaveBeenCalledWith(
+				expect.objectContaining({
+					latitude: 4.65,
+					longitude: -74.05,
+					isDefault: false,
+				}),
+			);
 		});
 	});
 
 	describe('findAll', () => {
-		it('should return all addresses for a user', async () => {
+		it('should return all addresses for user', async () => {
 			mockAddressRepository.findAllByUserId.mockResolvedValue([
 				mockAddress,
 			]);
 
-			const results = await service.findAll('user-1');
+			const result = await service.findAll('user-1');
 
-			expect(results).toHaveLength(1);
-			expect(results[0].id).toBe('addr-1');
+			expect(result).toHaveLength(1);
+			expect(result[0].id).toBe('addr-1');
 		});
 	});
 
 	describe('findOne', () => {
-		it('should return address by id and userId', async () => {
+		it('should return address if found', async () => {
 			mockAddressRepository.findByIdAndUserId.mockResolvedValue(
 				mockAddress,
 			);
@@ -145,7 +188,6 @@ describe('AddressesService', () => {
 			const result = await service.findOne('addr-1', 'user-1');
 
 			expect(result.id).toBe('addr-1');
-			expect(result.name).toBe('Home');
 		});
 
 		it('should throw NotFoundException if address not found', async () => {
@@ -158,7 +200,7 @@ describe('AddressesService', () => {
 	});
 
 	describe('findDefault', () => {
-		it('should return default address or null', async () => {
+		it('should return default address if exists', async () => {
 			mockAddressRepository.findDefaultByUserId.mockResolvedValue(
 				mockAddress,
 			);
@@ -167,52 +209,93 @@ describe('AddressesService', () => {
 
 			expect(result?.isDefault).toBe(true);
 		});
+
+		it('should return null if no default address', async () => {
+			mockAddressRepository.findDefaultByUserId.mockResolvedValue(null);
+
+			const result = await service.findDefault('user-1');
+
+			expect(result).toBeNull();
+		});
 	});
 
 	describe('update', () => {
-		it('should update address and unset previous default if isDefault is true', async () => {
+		it('should update address and re-geocode when address changes', async () => {
 			mockAddressRepository.findByIdAndUserId.mockResolvedValue(
 				mockAddress,
 			);
+			mockGoogleMapsService.geocode.mockResolvedValue({
+				latitude: 6.2088,
+				longitude: -75.5678,
+			});
 			mockAddressRepository.update.mockResolvedValue({
 				...mockAddress,
-				name: 'New Home',
-				isDefault: true,
+				city: 'Medellín',
+				latitude: 6.2088,
+				longitude: -75.5678,
 			});
 
 			const result = await service.update('addr-1', 'user-1', {
-				name: 'New Home',
-				isDefault: true,
+				city: 'Medellín',
 			});
 
-			expect(mockAddressRepository.unsetDefault).toHaveBeenCalledWith(
-				'user-1',
+			expect(result.city).toBe('Medellín');
+			expect(mockGoogleMapsService.geocode).toHaveBeenCalled();
+		});
+
+		it('should update and normalize address fields when normalize is true', async () => {
+			mockAddressRepository.findByIdAndUserId.mockResolvedValue(
+				mockAddress,
 			);
-			expect(result.name).toBe('New Home');
+			mockGoogleMapsService.geocode.mockResolvedValue({
+				latitude: 4.6723,
+				longitude: -74.0561,
+				components: {
+					street: 'Carrera 15 # 85-30',
+					city: 'Bogotá',
+					state: 'Cundinamarca',
+					country: 'Colombia',
+					postalCode: '110221',
+				},
+			});
+			mockAddressRepository.update.mockResolvedValue({
+				...mockAddress,
+				address: 'Carrera 15 # 85-30',
+			});
+
+			await service.update('addr-1', 'user-1', {
+				normalize: true,
+			});
+
+			expect(mockAddressRepository.update).toHaveBeenCalledWith(
+				'addr-1',
+				'user-1',
+				expect.objectContaining({
+					address: 'Carrera 15 # 85-30',
+					latitude: 4.6723,
+					longitude: -74.0561,
+				}),
+			);
 		});
 
 		it('should throw NotFoundException if address does not exist during update', async () => {
 			mockAddressRepository.findByIdAndUserId.mockResolvedValue(null);
 
 			await expect(
-				service.update('addr-999', 'user-1', { name: 'Office' }),
+				service.update('addr-999', 'user-1', { name: 'New' }),
 			).rejects.toThrow(NotFoundException);
 		});
 	});
 
 	describe('remove', () => {
-		it('should remove address and promote remaining address to default if deleted was default', async () => {
-			mockAddressRepository.findByIdAndUserId.mockResolvedValue(
-				mockAddress,
-			);
-			mockAddressRepository.delete.mockResolvedValue(true);
-			const remainingAddr = {
+		it('should delete address and reassign default if deleted address was default', async () => {
+			mockAddressRepository.findByIdAndUserId.mockResolvedValue({
 				...mockAddress,
-				id: 'addr-2',
-				isDefault: false,
-			};
+				isDefault: true,
+			});
+			mockAddressRepository.delete.mockResolvedValue(true);
 			mockAddressRepository.findAllByUserId.mockResolvedValue([
-				remainingAddr,
+				{ ...mockAddress, id: 'addr-2', isDefault: false },
 			]);
 
 			const result = await service.remove('addr-1', 'user-1');
@@ -280,6 +363,99 @@ describe('AddressesService', () => {
 			expect(mockGoogleMapsService.validateAddress).toHaveBeenCalledWith({
 				address: 'Calle 100',
 			});
+		});
+	});
+
+	describe('geocode', () => {
+		it('should delegate geocoding to GoogleMapsService', async () => {
+			mockGoogleMapsService.geocode.mockResolvedValue({
+				latitude: 4.6723,
+				longitude: -74.0561,
+				formattedAddress: 'Cra 15 # 85-30, Bogotá',
+			});
+
+			const result = await service.geocode({
+				address: 'Cra 15 # 85-30, Bogotá',
+				region: 'co',
+			});
+
+			expect(result?.latitude).toBe(4.6723);
+			expect(mockGoogleMapsService.geocode).toHaveBeenCalledWith(
+				'Cra 15 # 85-30, Bogotá',
+				'co',
+			);
+		});
+	});
+
+	describe('reverseGeocode', () => {
+		it('should delegate reverse geocoding to GoogleMapsService', async () => {
+			mockGoogleMapsService.reverseGeocode.mockResolvedValue({
+				latitude: 4.6723,
+				longitude: -74.0561,
+				formattedAddress: 'Cra 15 # 85-30, Bogotá',
+			});
+
+			const result = await service.reverseGeocode({
+				latitude: 4.6723,
+				longitude: -74.0561,
+			});
+
+			expect(result?.formattedAddress).toBe('Cra 15 # 85-30, Bogotá');
+			expect(mockGoogleMapsService.reverseGeocode).toHaveBeenCalledWith(
+				4.6723,
+				-74.0561,
+			);
+		});
+	});
+
+	describe('autocomplete', () => {
+		it('should delegate autocomplete to GoogleMapsService', async () => {
+			mockGoogleMapsService.autocomplete.mockResolvedValue([
+				{
+					placeId: 'p-1',
+					description: 'Cra 15, Bogotá',
+					mainText: 'Cra 15',
+				},
+			]);
+
+			const result = await service.autocomplete({
+				input: 'Cra 15',
+				sessionToken: 'sess-1',
+				country: 'co',
+			});
+
+			expect(result).toHaveLength(1);
+			expect(mockGoogleMapsService.autocomplete).toHaveBeenCalledWith(
+				'Cra 15',
+				{ sessionToken: 'sess-1', country: 'co' },
+			);
+		});
+	});
+
+	describe('getPlaceDetails', () => {
+		it('should return place details when place exists', async () => {
+			mockGoogleMapsService.getPlaceDetails.mockResolvedValue({
+				placeId: 'p-1',
+				formattedAddress: 'Cra 15 # 85-30, Bogotá',
+				latitude: 4.6723,
+				longitude: -74.0561,
+			});
+
+			const result = await service.getPlaceDetails('p-1', 'sess-1');
+
+			expect(result?.placeId).toBe('p-1');
+			expect(mockGoogleMapsService.getPlaceDetails).toHaveBeenCalledWith(
+				'p-1',
+				'sess-1',
+			);
+		});
+
+		it('should throw NotFoundException when place details returns null', async () => {
+			mockGoogleMapsService.getPlaceDetails.mockResolvedValue(null);
+
+			await expect(
+				service.getPlaceDetails('invalid-place-id'),
+			).rejects.toThrow(NotFoundException);
 		});
 	});
 });

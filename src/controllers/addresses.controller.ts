@@ -8,6 +8,7 @@ import {
 	Param,
 	Patch,
 	Post,
+	Query,
 	UseGuards,
 } from '@nestjs/common';
 import {
@@ -25,13 +26,19 @@ import { CurrentUser } from '../decorators/current-user.decorator';
 import {
 	AddressResponseDto,
 	AddressValidationResponseDto,
+	AutocompletePredictionDto,
+	AutocompleteQueryDto,
 	CreateAddressDto,
+	GeocodeQueryDto,
+	PlaceDetailsResponseDto,
+	ReverseGeocodeQueryDto,
 	UpdateAddressDto,
 	ValidateAddressDto,
 } from '../dto/addresses';
 import { ApiErrorResponse } from '../dto/api-error-response.dto';
 import { MessageResponseDto } from '../dto/auth';
 import { API_ROUTES } from '../constants/routes';
+import { GeocodeResult } from '../integrations/google-maps/google-maps.service';
 
 @ApiTags('Addresses')
 @Controller(API_ROUTES.ADDRESSES.BASE)
@@ -114,6 +121,75 @@ export class AddressesController {
 		@Body() validateAddressDto: ValidateAddressDto,
 	): Promise<AddressValidationResponseDto> {
 		return this.addressesService.validateAddress(validateAddressDto);
+	}
+
+	@Get('geocode')
+	@Roles(UserRole.CLIENT, UserRole.ADMIN)
+	@ApiOperation({
+		summary: 'Geocode an address text into geographic coordinates',
+	})
+	@ApiResponse({
+		status: 200,
+		description: 'Geocoding result with coordinates and formatted address',
+	})
+	async geocode(
+		@Query() query: GeocodeQueryDto,
+	): Promise<GeocodeResult | null> {
+		return this.addressesService.geocode(query);
+	}
+
+	@Get('reverse-geocode')
+	@Roles(UserRole.CLIENT, UserRole.ADMIN)
+	@ApiOperation({
+		summary: 'Reverse-geocode latitude and longitude into address data',
+	})
+	@ApiResponse({
+		status: 200,
+		description:
+			'Reverse geocoding result with formatted address and components',
+	})
+	async reverseGeocode(
+		@Query() query: ReverseGeocodeQueryDto,
+	): Promise<GeocodeResult | null> {
+		return this.addressesService.reverseGeocode(query);
+	}
+
+	@Get('autocomplete')
+	@Roles(UserRole.CLIENT, UserRole.ADMIN)
+	@ApiOperation({
+		summary: 'Get Google Maps place autocomplete suggestions',
+	})
+	@ApiResponse({
+		status: 200,
+		description: 'List of matching address predictions',
+		type: [AutocompletePredictionDto],
+	})
+	async autocomplete(
+		@Query() query: AutocompleteQueryDto,
+	): Promise<AutocompletePredictionDto[]> {
+		return this.addressesService.autocomplete(query);
+	}
+
+	@Get('place-details/:placeId')
+	@Roles(UserRole.CLIENT, UserRole.ADMIN)
+	@ApiOperation({
+		summary: 'Get Google Maps place details by Place ID',
+	})
+	@ApiResponse({
+		status: 200,
+		description: 'Place details with coordinates and address components',
+		type: PlaceDetailsResponseDto,
+	})
+	@ApiResponse({
+		status: 404,
+		description: 'Place details not found',
+		type: ApiErrorResponse,
+	})
+	async getPlaceDetails(
+		@Param('placeId') placeId: string,
+		@Query('sessionToken') sessionToken?: string,
+	): Promise<PlaceDetailsResponseDto | null> {
+		return this.addressesService.getPlaceDetails(placeId, sessionToken);
 	}
 
 	@Get(':id')

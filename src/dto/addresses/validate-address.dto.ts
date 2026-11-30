@@ -29,4 +29,18 @@ export class ValidateAddressDto {
 	@IsOptional()
 	@IsString()
 	postalCode?: string;
+
+	@ApiPropertyOptional({
+		example: 4.6723,
+		description: 'Latitude for coordinate-based address validation',
+	})
+	@IsOptional()
+	latitude?: number;
+
+	@ApiPropertyOptional({
+		example: -74.0561,
+		description: 'Longitude for coordinate-based address validation',
+	})
+	@IsOptional()
+	longitude?: number;
 }

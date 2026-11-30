@@ -87,4 +87,14 @@ export class CreateAddressDto {
 	@IsOptional()
 	@IsBoolean()
 	isDefault?: boolean;
+
+	@ApiPropertyOptional({
+		example: true,
+		description:
+			'Whether to validate and normalize address fields using Google Maps before saving',
+		default: false,
+	})
+	@IsOptional()
+	@IsBoolean()
+	normalize?: boolean;
 }
