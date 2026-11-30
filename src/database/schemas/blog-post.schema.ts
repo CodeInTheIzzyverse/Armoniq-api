@@ -59,7 +59,6 @@ export class BlogPost {
 
 export const BlogPostSchema = SchemaFactory.createForClass(BlogPost);
 
-BlogPostSchema.index({ slug: 1 }, { unique: true });
 BlogPostSchema.index({ status: 1, publishedAt: -1 });
 BlogPostSchema.index({ tags: 1 });
 BlogPostSchema.index({ title: 'text', content: 'text', excerpt: 'text' });

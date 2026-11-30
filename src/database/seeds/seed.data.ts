@@ -35,20 +35,24 @@ export const SEED_CATEGORIES: SeedCategory[] = [
 		name: 'Guitars',
 		description:
 			'Explore electric, acoustic, and classical guitars from world-renowned brands.',
+		image: 'https://images.unsplash.com/photo-1510915361894-db8b60106cb1?auto=format&fit=crop&w=800&h=600&q=80',
 		subcategories: [
 			{
 				name: 'Electric Guitars',
 				description:
 					'Solid body, hollow body, and semi-hollow electric guitars.',
+				image: 'https://images.unsplash.com/photo-1550291652-6ea9114a47b1?auto=format&fit=crop&w=800&h=600&q=80',
 			},
 			{
 				name: 'Acoustic Guitars',
 				description:
 					'Steel-string acoustic guitars with premium tone woods.',
+				image: 'https://images.unsplash.com/photo-1527864550417-7fd91fc51a46?auto=format&fit=crop&w=800&h=600&q=80',
 			},
 			{
 				name: 'Classical Guitars',
 				description: 'Traditional nylon-string acoustic guitars.',
+				image: 'https://images.unsplash.com/photo-1510915361894-db8b60106cb1?auto=format&fit=crop&w=800&h=600&q=80',
 			},
 		],
 	},
@@ -56,15 +60,18 @@ export const SEED_CATEGORIES: SeedCategory[] = [
 		name: 'Bass Guitars',
 		description:
 			'4-string, 5-string, and fretless electric and acoustic basses.',
+		image: 'https://images.unsplash.com/photo-1541689592655-f5f52825a3b8?auto=format&fit=crop&w=800&h=600&q=80',
 		subcategories: [
 			{
 				name: 'Electric Basses',
 				description: 'Precision, Jazz, and modern active bass guitars.',
+				image: 'https://images.unsplash.com/photo-1541689592655-f5f52825a3b8?auto=format&fit=crop&w=800&h=600&q=80',
 			},
 			{
 				name: 'Acoustic Basses',
 				description:
 					'Deep resonant acoustic bass guitars for unplugged sessions.',
+				image: 'https://images.unsplash.com/photo-1445743432342-eac500ce72b7?auto=format&fit=crop&w=800&h=600&q=80',
 			},
 		],
 	},
@@ -72,24 +79,29 @@ export const SEED_CATEGORIES: SeedCategory[] = [
 		name: 'Keyboards & Synthesizers',
 		description:
 			'Pianos, analog synths, workstations, and MIDI controllers for studio and stage.',
+		image: 'https://images.unsplash.com/photo-1520523839898-50712825e3a7?auto=format&fit=crop&w=800&h=600&q=80',
 		subcategories: [
 			{
 				name: 'Acoustic & Digital Pianos',
 				description: 'Weighted-key stage and home digital pianos.',
+				image: 'https://images.unsplash.com/photo-1520523839898-50712825e3a7?auto=format&fit=crop&w=800&h=600&q=80',
 			},
 			{
 				name: 'Synthesizers',
 				description:
 					'Analog, digital, and modular sound synthesis machines.',
+				image: 'https://images.unsplash.com/photo-1598488035139-bdbb2231ce04?auto=format&fit=crop&w=800&h=600&q=80',
 			},
 			{
 				name: 'MIDI Keyboards',
 				description:
 					'USB and Bluetooth controllers for music production.',
+				image: 'https://images.unsplash.com/photo-1514119412350-e174d90d280e?auto=format&fit=crop&w=800&h=600&q=80',
 			},
 			{
 				name: 'Workstations & Arrangers',
 				description: 'Comprehensive music production keyboards.',
+				image: 'https://images.unsplash.com/photo-1511379938547-c1f69419868d?auto=format&fit=crop&w=800&h=600&q=80',
 			},
 		],
 	},
@@ -97,33 +109,40 @@ export const SEED_CATEGORIES: SeedCategory[] = [
 		name: 'Drums & Percussion',
 		description:
 			'Acoustic and electronic drum kits, cymbals, and hardware.',
+		image: 'https://images.unsplash.com/photo-1519892300165-cb5542fb47c7?auto=format&fit=crop&w=800&h=600&q=80',
 		subcategories: [
 			{
 				name: 'Acoustic Drum Kits',
 				description: 'Classic shell packs and full drum kits.',
+				image: 'https://images.unsplash.com/photo-1519892300165-cb5542fb47c7?auto=format&fit=crop&w=800&h=600&q=80',
 			},
 			{
 				name: 'Electronic Drum Kits',
 				description: 'Quiet, expressive mesh-head digital drum kits.',
+				image: 'https://images.unsplash.com/photo-1543443436-125c0a2a3946?auto=format&fit=crop&w=800&h=600&q=80',
 			},
 		],
 	},
 	{
 		name: 'Amplifiers & Effects',
 		description: 'Guitar and bass amplifiers, tube heads, and stompboxes.',
+		image: 'https://images.unsplash.com/photo-1558098329-a11cff621064?auto=format&fit=crop&w=800&h=600&q=80',
 		subcategories: [
 			{
 				name: 'Guitar Amplifiers',
 				description:
 					'Tube, solid-state, and modeling guitar amplifiers.',
+				image: 'https://images.unsplash.com/photo-1558098329-a11cff621064?auto=format&fit=crop&w=800&h=600&q=80',
 			},
 			{
 				name: 'Bass Amplifiers',
 				description: 'High-power punchy bass combos and heads.',
+				image: 'https://images.unsplash.com/photo-1541689592655-f5f52825a3b8?auto=format&fit=crop&w=800&h=600&q=80',
 			},
 			{
 				name: 'Effects Pedals',
 				description: 'Overdrive, delay, reverb, and modulation pedals.',
+				image: 'https://images.unsplash.com/photo-1525201548942-d8732f6617a0?auto=format&fit=crop&w=800&h=600&q=80',
 			},
 		],
 	},
@@ -131,33 +150,40 @@ export const SEED_CATEGORIES: SeedCategory[] = [
 		name: 'Studio & Audio Equipment',
 		description:
 			'Professional recording interfaces, microphones, and studio monitors.',
+		image: 'https://images.unsplash.com/photo-1598488035139-bdbb2231ce04?auto=format&fit=crop&w=800&h=600&q=80',
 		subcategories: [
 			{
 				name: 'Audio Interfaces',
 				description:
 					'High-resolution USB-C and Thunderbolt interfaces.',
+				image: 'https://images.unsplash.com/photo-1598488035139-bdbb2231ce04?auto=format&fit=crop&w=800&h=600&q=80',
 			},
 			{
 				name: 'Microphones',
 				description: 'Condenser, dynamic, and ribbon microphones.',
+				image: 'https://images.unsplash.com/photo-1590602847861-f357a9332bbc?auto=format&fit=crop&w=800&h=600&q=80',
 			},
 			{
 				name: 'Studio Monitors',
 				description: 'Accurate nearfield reference speakers.',
+				image: 'https://images.unsplash.com/photo-1545454675-3531b543be5d?auto=format&fit=crop&w=800&h=600&q=80',
 			},
 		],
 	},
 	{
 		name: 'Orchestral Strings',
 		description: 'Violins, violas, cellos, and orchestral instruments.',
+		image: 'https://images.unsplash.com/photo-1612225330812-01a9c6b355ec?auto=format&fit=crop&w=800&h=600&q=80',
 		subcategories: [
 			{
 				name: 'Violins',
 				description: 'Handcrafted student and master acoustic violins.',
+				image: 'https://images.unsplash.com/photo-1612225330812-01a9c6b355ec?auto=format&fit=crop&w=800&h=600&q=80',
 			},
 			{
 				name: 'Cellos',
 				description: 'Warm, resonant acoustic and electric cellos.',
+				image: 'https://images.unsplash.com/photo-1612225330812-01a9c6b355ec?auto=format&fit=crop&w=800&h=600&q=80',
 			},
 		],
 	},
@@ -165,29 +191,35 @@ export const SEED_CATEGORIES: SeedCategory[] = [
 		name: 'Wind & Brass Instruments',
 		description:
 			'Saxophones, clarinets, recorders, oboes, and brass instruments.',
+		image: 'https://images.unsplash.com/photo-1525994886773-080587e161c2?auto=format&fit=crop&w=800&h=600&q=80',
 		subcategories: [
 			{
 				name: 'Saxophones',
 				description: 'Alto, tenor, and soprano brass saxophones.',
+				image: 'https://images.unsplash.com/photo-1525994886773-080587e161c2?auto=format&fit=crop&w=800&h=600&q=80',
 			},
 			{
 				name: 'Clarinets',
 				description:
 					'Bb soprano and bass clarinets with rich wood tones.',
+				image: 'https://images.unsplash.com/photo-1525994886773-080587e161c2?auto=format&fit=crop&w=800&h=600&q=80',
 			},
 			{
 				name: 'Flutes & Recorders',
 				description: 'Concert flutes, piccolos, and soprano recorders.',
+				image: 'https://images.unsplash.com/photo-1525994886773-080587e161c2?auto=format&fit=crop&w=800&h=600&q=80',
 			},
 			{
 				name: 'Oboes',
 				description:
 					'Conservatory system double-reed orchestral oboes.',
+				image: 'https://images.unsplash.com/photo-1525994886773-080587e161c2?auto=format&fit=crop&w=800&h=600&q=80',
 			},
 			{
 				name: 'French Horns',
 				description:
 					'Double horns with brilliant projection and warm timbre.',
+				image: 'https://images.unsplash.com/photo-1511192336575-5a79af67a629?auto=format&fit=crop&w=800&h=600&q=80',
 			},
 		],
 	},
@@ -870,13 +902,13 @@ export const SEED_STORE_SETTINGS = {
 	description:
 		'Armoniq is the premier Latin American music store specializing in iconic guitars, studio synthesizers, pro audio interfaces, orchestral woodwinds, and precision accessories.',
 	favicon:
-		'https://res.cloudinary.com/armoniq/image/upload/v1/branding/favicon.ico',
+		'https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?auto=format&fit=crop&w=64&h=64&q=80',
 	headerLogo:
-		'https://res.cloudinary.com/armoniq/image/upload/v1/branding/armoniq-logo-header.png',
+		'https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?auto=format&fit=crop&w=320&h=80&q=80',
 	footerLogo:
-		'https://res.cloudinary.com/armoniq/image/upload/v1/branding/armoniq-logo-footer.png',
+		'https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?auto=format&fit=crop&w=320&h=80&q=80',
 	isotipo:
-		'https://res.cloudinary.com/armoniq/image/upload/v1/branding/armoniq-isotipo.png',
+		'https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?auto=format&fit=crop&w=128&h=128&q=80',
 	contact: {
 		email: 'contact@armoniq.com',
 		phone: '+57 300 987 6543',
@@ -897,8 +929,8 @@ export const SEED_BANNERS = [
 		title: 'Black Friday Pro Audio Sale',
 		description:
 			'Up to 35% off on studio monitors, interfaces, and microphones.',
-		image: 'https://res.cloudinary.com/armoniq/image/upload/v1/banners/banner-pro-audio-sale.jpg',
-		link: '/products?category=audio-recording',
+		image: 'https://images.unsplash.com/photo-1590602847861-f357a9332bbc?auto=format&fit=crop&w=1200&h=400&q=80',
+		link: '/products?category=studio-audio-equipment',
 		position: 1,
 		isActive: true,
 	},
@@ -906,7 +938,7 @@ export const SEED_BANNERS = [
 		title: 'Fender Custom Shop Showcase',
 		description:
 			'Discover legendary Stratocasters and Telecasters in stock.',
-		image: 'https://res.cloudinary.com/armoniq/image/upload/v1/banners/banner-fender-custom.jpg',
+		image: 'https://images.unsplash.com/photo-1510915361894-db8b60106cb1?auto=format&fit=crop&w=1200&h=400&q=80',
 		link: '/products?category=guitars',
 		position: 2,
 		isActive: true,
@@ -915,9 +947,18 @@ export const SEED_BANNERS = [
 		title: 'Moog Synthesizers In Stock',
 		description:
 			'Pure analog power. Explore the Sub 37 and Minimoog Model D.',
-		image: 'https://res.cloudinary.com/armoniq/image/upload/v1/banners/banner-moog-synths.jpg',
-		link: '/products?category=keyboards-synths',
+		image: 'https://images.unsplash.com/photo-1598488035139-bdbb2231ce04?auto=format&fit=crop&w=1200&h=400&q=80',
+		link: '/products?category=keyboards-synthesizers',
 		position: 3,
+		isActive: true,
+	},
+	{
+		title: 'Pearl Masters & Zildjian Cymbal Kits',
+		description:
+			'High-impact acoustic drums and hand-hammered bronze cymbals.',
+		image: 'https://images.unsplash.com/photo-1519892300165-cb5542fb47c7?auto=format&fit=crop&w=1200&h=400&q=80',
+		link: '/products?category=drums-percussion',
+		position: 4,
 		isActive: true,
 	},
 ];
@@ -927,7 +968,7 @@ export const SEED_SLIDES = [
 		title: 'Experience The Pure Tone of American Classics',
 		description:
 			'Handcrafted electric and acoustic guitars from Fender, Gibson, and PRS.',
-		image: 'https://res.cloudinary.com/armoniq/image/upload/v1/slides/hero-electric-guitars.jpg',
+		image: 'https://images.unsplash.com/photo-1516924962500-2b4b3b99ea02?auto=format&fit=crop&w=1920&h=800&q=80',
 		link: '/products?category=guitars',
 		ctaText: 'Explore Guitars',
 		ctaLink: '/products?category=guitars',
@@ -938,10 +979,10 @@ export const SEED_SLIDES = [
 		title: 'Pro Audio & World-Class Recording Gear',
 		description:
 			'Preamps, tube microphones, and audio interfaces engineered for critical listening.',
-		image: 'https://res.cloudinary.com/armoniq/image/upload/v1/slides/hero-studio-recording.jpg',
-		link: '/products?category=audio-recording',
+		image: 'https://images.unsplash.com/photo-1598488035139-bdbb2231ce04?auto=format&fit=crop&w=1920&h=800&q=80',
+		link: '/products?category=studio-audio-equipment',
 		ctaText: 'Shop Studio Gear',
-		ctaLink: '/products?category=audio-recording',
+		ctaLink: '/products?category=studio-audio-equipment',
 		order: 2,
 		isActive: true,
 	},
@@ -949,11 +990,22 @@ export const SEED_SLIDES = [
 		title: 'Synthesizers, Stage Pianos & MIDI Controllers',
 		description:
 			'Unleash sonic exploration with instruments from Nord, Moog, Roland, and Yamaha.',
-		image: 'https://res.cloudinary.com/armoniq/image/upload/v1/slides/hero-synths-keyboards.jpg',
-		link: '/products?category=keyboards-synths',
+		image: 'https://images.unsplash.com/photo-1514119412350-e174d90d280e?auto=format&fit=crop&w=1920&h=800&q=80',
+		link: '/products?category=keyboards-synthesizers',
 		ctaText: 'Explore Keyboards',
-		ctaLink: '/products?category=keyboards-synths',
+		ctaLink: '/products?category=keyboards-synthesizers',
 		order: 3,
+		isActive: true,
+	},
+	{
+		title: 'Concert Orchestral Violins, Cellos & Woodwinds',
+		description:
+			'Mastercrafted instruments for soloists, conservatories, and symphony orchestras.',
+		image: 'https://images.unsplash.com/photo-1612225330812-01a9c6b355ec?auto=format&fit=crop&w=1920&h=800&q=80',
+		link: '/products?category=orchestral-strings',
+		ctaText: 'Discover Orchestral',
+		ctaLink: '/products?category=orchestral-strings',
+		order: 4,
 		isActive: true,
 	},
 ];
@@ -980,7 +1032,7 @@ When you dig into a tube amp, it pushes back with rich even-order harmonics. Sof
 Visit Armoniq to test boutique tube amps in person in our soundproof listening room!
 		`,
 		coverImage:
-			'https://res.cloudinary.com/armoniq/image/upload/v1/blog/post-tube-amplifiers.jpg',
+			'https://images.unsplash.com/photo-1558098329-a11cff621064?auto=format&fit=crop&w=1200&h=630&q=80',
 		status: BlogPostStatus.PUBLISHED,
 		tags: ['Guitar Amplifiers', 'Tone Tips', 'Gear Guide'],
 		metaTitle:
@@ -1007,11 +1059,72 @@ Digital synthesizers excel at crystalline pads, complex metallic textures, and m
 Explore both worlds in our Synthesizer & Keyboards section at Armoniq.
 		`,
 		coverImage:
-			'https://res.cloudinary.com/armoniq/image/upload/v1/blog/post-analog-vs-digital-synths.jpg',
+			'https://images.unsplash.com/photo-1598488035139-bdbb2231ce04?auto=format&fit=crop&w=1200&h=630&q=80',
 		status: BlogPostStatus.PUBLISHED,
 		tags: ['Synthesizers', 'Music Production', 'Sound Design'],
 		metaTitle: 'Analog vs Digital Synthesizers Guide | Armoniq Music',
 		metaDescription:
 			'Comparing analog circuitry and digital DSP synthesis engines for producers and keyboardists.',
+	},
+	{
+		title: 'Home Studio Acoustics: How to Treat Your Room on a Budget',
+		slug: 'home-studio-acoustics-budget-treatment-guide',
+		excerpt:
+			'Stop mixing in the dark. Learn how bass traps, broadband absorbers, and proper monitor placement transform your mixes without breaking the bank.',
+		content: `
+# Home Studio Acoustics: How to Treat Your Room on a Budget
+
+The most expensive microphone and interface in the world cannot fix a room plagued by standing waves, flutter echoes, and phase cancellations. Acoustic treatment is the single highest-return investment any producer can make.
+
+## 1. Monitor Placement & The Equilateral Triangle
+Before spending a dime on panels, get your geometry right:
+- Position your desk along the shorter wall, firing down the length of the room.
+- Form an equilateral triangle between your head and the two studio monitors.
+- Ensure the tweeters are aligned with ear height.
+
+## 2. Bass Traps in the Corners
+Low frequencies collect primarily in corners. Dense porous absorbers (such as high-density mineral wool) placed in tri-corners and vertical corners will tighten your low end and reveal accurate kick and bass separation.
+
+## 3. First Reflection Points
+Use the mirror trick along side walls and the ceiling (cloud) to absorb direct reflections that cause comb filtering at the listening position.
+
+Check out our studio monitors and measurement tools at Armoniq!
+		`,
+		coverImage:
+			'https://images.unsplash.com/photo-1590602847861-f357a9332bbc?auto=format&fit=crop&w=1200&h=630&q=80',
+		status: BlogPostStatus.PUBLISHED,
+		tags: ['Studio Recording', 'Acoustics', 'Mixing & Mastering'],
+		metaTitle: 'Home Studio Acoustic Treatment Guide | Armoniq Audio',
+		metaDescription:
+			'Step-by-step tutorial for budget acoustic treatment, monitor positioning, and bass trapping in home studios.',
+	},
+	{
+		title: 'Caring for Wooden Instruments: Humidity, Temperature, and Maintenance',
+		slug: 'caring-for-wooden-instruments-humidity-maintenance',
+		excerpt:
+			'Protect your acoustic guitars, violins, and woodwinds from cracks, warped necks, and dry air with essential hygrometer habits.',
+		content: `
+# Caring for Wooden Instruments: Humidity, Temperature, and Maintenance
+
+Solid tone woods like spruce, mahogany, maple, and ebony are living materials that expand and contract with relative humidity (RH).
+
+## The Golden Range: 45% to 55% RH
+- **Below 40% RH (Dangerously Dry)**: Fretboards shrink, causing sharp fret ends. Soundboards crack, and action lowers causing severe fret buzz.
+- **Above 60% RH (High Humidity)**: Soundboards swell, action climbs dramatically, tone sounds muffled and lifeless, and glue joints can soften.
+
+## Essential Maintenance Rituals:
+1. **Always use a Case Humidifier**: Two-way humidity control packs (like Boveda) automatically maintain 49% RH inside your hardshell case.
+2. **Avoid Sudden Temperature Shocks**: When bringing an instrument in from the cold, leave the case latched for 1-2 hours to acclimate gradually.
+3. **Clean Strings and Fretboards**: Wipe down sweat and oils after each session and oil unfinished rosewood/ebony boards once or twice a year with lemon oil.
+
+Browse our protective cases, gig bags, and maintenance products at Armoniq.
+		`,
+		coverImage:
+			'https://images.unsplash.com/photo-1612225330812-01a9c6b355ec?auto=format&fit=crop&w=1200&h=630&q=80',
+		status: BlogPostStatus.PUBLISHED,
+		tags: ['Instrument Care', 'Guitars', 'Orchestral', 'Woodwinds'],
+		metaTitle: 'Wooden Instrument Humidity & Care Guide | Armoniq',
+		metaDescription:
+			'Comprehensive advice on relative humidity, hardshell case conditioning, and fretboard preservation.',
 	},
 ];
