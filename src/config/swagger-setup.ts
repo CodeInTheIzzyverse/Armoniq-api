@@ -1,6 +1,12 @@
 import { INestApplication } from '@nestjs/common';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { ConfigService } from '@nestjs/config';
+import {
+	ApiErrorResponse,
+	HateoasLinkDto,
+	HateoasResourceResponseDto,
+	PaginationMeta,
+} from '../dto';
 
 export function setupSwagger(
 	app: INestApplication,
@@ -10,7 +16,7 @@ export function setupSwagger(
 		configService.get<string>('swagger.title') || 'Armoniq API';
 	const swaggerDescription =
 		configService.get<string>('swagger.description') ||
-		'RESTful ecommerce backend API';
+		'RESTful ecommerce backend API for Armoniq with HATEOAS, JWT authentication, and MongoDB Atlas persistence.';
 	const swaggerVersion =
 		configService.get<string>('swagger.version') || '1.0';
 
@@ -24,7 +30,18 @@ export function setupSwagger(
 				scheme: 'bearer',
 				bearerFormat: 'JWT',
 				name: 'Authorization',
-				description: 'Enter JWT token',
+				description: 'Enter JWT access token',
+				in: 'header',
+			},
+			'bearer',
+		)
+		.addBearerAuth(
+			{
+				type: 'http',
+				scheme: 'bearer',
+				bearerFormat: 'JWT',
+				name: 'Authorization',
+				description: 'Enter JWT access token',
 				in: 'header',
 			},
 			'JWT-auth',
@@ -37,28 +54,64 @@ export function setupSwagger(
 		})
 		.addTag(
 			'Authentication',
-			'User authentication and authorization endpoints',
+			'User authentication, registration, password recovery, and token refresh endpoints',
 		)
-		.addTag('Users', 'User management endpoints')
-		.addTag('Products', 'Product catalog endpoints')
-		.addTag('Categories', 'Category and subcategory endpoints')
-		.addTag('Cart', 'Shopping cart endpoints')
-		.addTag('Orders', 'Order management endpoints')
-		.addTag('Reviews', 'Product review endpoints')
-		.addTag('Favorites', 'User favorites endpoints')
-		.addTag('Addresses', 'User address management endpoints')
-		.addTag('Payments', 'Payment processing endpoints')
-		.addTag('Banners', 'Promotional banner endpoints')
-		.addTag('Slides', 'Homepage slide endpoints')
-		.addTag('Blog', 'Blog post endpoints')
-		.addTag('Settings', 'Store settings and branding endpoints')
-		.addTag('Dashboard', 'Dashboard statistics endpoints')
-		.addTag('Health', 'Health check endpoints')
+		.addTag(
+			'Users',
+			'Customer and administrative user management endpoints',
+		)
+		.addTag(
+			'Products',
+			'Product catalog, search, filtering, and administration endpoints',
+		)
+		.addTag('Categories', 'Category and subcategory hierarchy endpoints')
+		.addTag(
+			'Cart',
+			'Shopping cart items, quantities, and checkout preparation endpoints',
+		)
+		.addTag(
+			'Orders',
+			'Customer checkout, order tracking, and administrative order management',
+		)
+		.addTag(
+			'Payments',
+			'Payment processing, Wompi integration, cash-on-delivery, and webhooks',
+		)
+		.addTag(
+			'Reviews',
+			'Customer product ratings, reviews, and aggregation endpoints',
+		)
+		.addTag('Favorites', 'Customer saved favorites and wishlist endpoints')
+		.addTag(
+			'Addresses',
+			'Customer address management, Google Maps geocoding, and validation',
+		)
+		.addTag(
+			'Media',
+			'Cloudinary media upload signature and asset management endpoints',
+		)
+		.addTag('Banners', 'Promotional advertising banners endpoints')
+		.addTag('Slides', 'Homepage hero carousel slides endpoints')
+		.addTag('Blog', 'Blog posts, content management, and author endpoints')
+		.addTag(
+			'Store Settings',
+			'Store branding, logos, isotipo, contact, and social links endpoints',
+		)
+		.addTag(
+			'Health',
+			'Service liveness, readiness, and database health probes',
+		)
 		.build();
 
 	const document = SwaggerModule.createDocument(app, config, {
-		operationIdFactory: (controllerKey: string, methodKey: string) =>
+		operationIdFactory: (_controllerKey: string, methodKey: string) =>
 			methodKey,
+		extraModels: [
+			ApiErrorResponse,
+			HateoasLinkDto,
+			HateoasResourceResponseDto,
+			PaginationMeta,
+		],
 	});
 
 	SwaggerModule.setup('docs', app, document, {

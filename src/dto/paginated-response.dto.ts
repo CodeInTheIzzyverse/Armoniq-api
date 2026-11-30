@@ -1,4 +1,5 @@
-import { ApiProperty } from '@nestjs/swagger';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { HateoasLinkDto } from './hateoas.dto';
 
 export class PaginationMeta {
 	@ApiProperty({
@@ -50,4 +51,22 @@ export class PaginatedResponseDto<T> {
 		type: PaginationMeta,
 	})
 	meta!: PaginationMeta;
+
+	@ApiPropertyOptional({
+		description: 'HATEOAS hypermedia links for collection navigation',
+		type: 'object',
+		additionalProperties: {
+			type: 'object',
+			properties: {
+				href: {
+					type: 'string',
+					example: '/api/v1/products?page=2&limit=10',
+				},
+				rel: { type: 'string', example: 'next' },
+				method: { type: 'string', example: 'GET' },
+				title: { type: 'string', example: 'Next page' },
+			},
+		},
+	})
+	_links?: Record<string, HateoasLinkDto>;
 }

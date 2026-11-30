@@ -36,9 +36,11 @@ import { CloudinaryModule } from './integrations/cloudinary/cloudinary.module';
 import { GoogleMapsModule } from './integrations/google-maps/google-maps.module';
 import { HealthController } from './controllers/health.controller';
 import { HealthService } from './services/health.service';
+import { HateoasService } from './services/hateoas.service';
 import { HttpExceptionFilter } from './filters/http-exception.filter';
 import { LoggingInterceptor } from './interceptors/logging.interceptor';
 import { SerializationInterceptor } from './interceptors/serialization.interceptor';
+import { HateoasInterceptor } from './interceptors/hateoas.interceptor';
 
 @Module({
 	imports: [
@@ -87,6 +89,7 @@ import { SerializationInterceptor } from './interceptors/serialization.intercept
 	providers: [
 		AppService,
 		HealthService,
+		HateoasService,
 		{
 			provide: APP_FILTER,
 			useClass: HttpExceptionFilter as Type,
@@ -98,6 +101,10 @@ import { SerializationInterceptor } from './interceptors/serialization.intercept
 		{
 			provide: APP_INTERCEPTOR,
 			useClass: SerializationInterceptor,
+		},
+		{
+			provide: APP_INTERCEPTOR,
+			useClass: HateoasInterceptor,
 		},
 		{
 			provide: APP_INTERCEPTOR,
