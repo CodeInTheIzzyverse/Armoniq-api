@@ -18,6 +18,7 @@ import { AUTH_MESSAGES } from '../../../src/constants/auth-messages';
 describe('AuthController', () => {
 	let controller: AuthController;
 	let authService: AuthService;
+	let configService: ConfigService;
 
 	const mockUser = {
 		id: '507f1f77bcf86cd799439011',
@@ -59,6 +60,7 @@ describe('AuthController', () => {
 
 		controller = module.get<AuthController>(AuthController);
 		authService = module.get<AuthService>(AuthService);
+		configService = module.get<ConfigService>(ConfigService);
 	});
 
 	describe('login', () => {
@@ -98,6 +100,52 @@ describe('AuthController', () => {
 				'refresh_token',
 				'refresh-token',
 				expect.objectContaining({ httpOnly: true, sameSite: 'lax' }),
+			);
+		});
+
+		it('sets secure SameSite=None cookies in production for cross-site deployments', async () => {
+			vi.spyOn(configService, 'get').mockReturnValue('production');
+			const loginDto: LoginDto = {
+				email: 'test@example.com',
+				password: 'Password123!',
+			};
+			const cookieSpy = vi.fn();
+			const response = { cookie: cookieSpy } as unknown as Response;
+			const request = {
+				ip: '127.0.0.1',
+				get: vi.fn().mockReturnValue('vitest'),
+			} as unknown as Request;
+			vi.spyOn(authService, 'login').mockResolvedValue({
+				accessToken: 'access-token',
+				refreshToken: 'refresh-token',
+				response: {
+					...mockUser,
+					accessTokenExpiresIn: 900,
+					refreshTokenExpiresIn: 2592000,
+				},
+			});
+
+			await controller.login(loginDto, request, response);
+
+			expect(cookieSpy).toHaveBeenNthCalledWith(
+				1,
+				'access_token',
+				'access-token',
+				expect.objectContaining({
+					httpOnly: true,
+					secure: true,
+					sameSite: 'none',
+				}),
+			);
+			expect(cookieSpy).toHaveBeenNthCalledWith(
+				2,
+				'refresh_token',
+				'refresh-token',
+				expect.objectContaining({
+					httpOnly: true,
+					secure: true,
+					sameSite: 'none',
+				}),
 			);
 		});
 	});
@@ -159,6 +207,41 @@ describe('AuthController', () => {
 
 			expect(result.message).toBe(AUTH_MESSAGES.LOGOUT.SUCCESS);
 			expect(clearCookieSpy).toHaveBeenCalledTimes(2);
+		});
+
+		it('clears cookies with matching SameSite=None and secure flags in production', async () => {
+			vi.spyOn(configService, 'get').mockReturnValue('production');
+			const clearCookieSpy = vi.fn();
+			const response = {
+				clearCookie: clearCookieSpy,
+			} as unknown as Response;
+			const request = {
+				cookies: { refresh_token: 'refresh-token' },
+			} as unknown as Request;
+			vi.spyOn(authService, 'logout').mockResolvedValue(
+				AUTH_MESSAGES.LOGOUT.SUCCESS,
+			);
+
+			await controller.logout(request, response);
+
+			expect(clearCookieSpy).toHaveBeenNthCalledWith(
+				1,
+				'access_token',
+				expect.objectContaining({
+					httpOnly: true,
+					secure: true,
+					sameSite: 'none',
+				}),
+			);
+			expect(clearCookieSpy).toHaveBeenNthCalledWith(
+				2,
+				'refresh_token',
+				expect.objectContaining({
+					httpOnly: true,
+					secure: true,
+					sameSite: 'none',
+				}),
+			);
 		});
 	});
 

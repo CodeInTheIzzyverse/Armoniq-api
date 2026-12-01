@@ -271,6 +271,20 @@ export class AuthController {
 		return { message };
 	}
 
+	private buildBaseCookieOptions(secure: boolean): {
+		httpOnly: boolean;
+		secure: boolean;
+		sameSite: 'none' | 'lax';
+		path: string;
+	} {
+		return {
+			httpOnly: true,
+			secure,
+			sameSite: secure ? 'none' : 'lax',
+			path: '/',
+		};
+	}
+
 	private setTokenCookies(
 		response: Response,
 		result: {
@@ -280,29 +294,19 @@ export class AuthController {
 		},
 		secure: boolean,
 	): void {
+		const baseOptions = this.buildBaseCookieOptions(secure);
 		response.cookie(AUTH_COOKIES.ACCESS_TOKEN, result.accessToken, {
-			httpOnly: true,
-			secure,
-			sameSite: 'lax',
-			path: '/',
+			...baseOptions,
 			maxAge: result.response.accessTokenExpiresIn * 1000,
 		});
 		response.cookie(AUTH_COOKIES.REFRESH_TOKEN, result.refreshToken, {
-			httpOnly: true,
-			secure,
-			sameSite: 'lax',
-			path: '/',
+			...baseOptions,
 			maxAge: result.response.refreshTokenExpiresIn * 1000,
 		});
 	}
 
 	private clearTokenCookies(response: Response, secure: boolean): void {
-		const options = {
-			httpOnly: true,
-			secure,
-			sameSite: 'lax' as const,
-			path: '/',
-		};
+		const options = this.buildBaseCookieOptions(secure);
 		response.clearCookie(AUTH_COOKIES.ACCESS_TOKEN, options);
 		response.clearCookie(AUTH_COOKIES.REFRESH_TOKEN, options);
 	}
