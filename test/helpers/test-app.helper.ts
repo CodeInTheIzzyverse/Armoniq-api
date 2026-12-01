@@ -26,7 +26,10 @@ export class TestAppHelper {
 	/**
 	 * Bootstrap a fully configured NestJS application for E2E testing against an in-memory MongoDB.
 	 */
-	static async create(mongoUri: string): Promise<INestApplication> {
+	static async create(
+		mongoUri: string,
+		options: { enableThrottler?: boolean } = {},
+	): Promise<INestApplication> {
 		process.env.NODE_ENV = 'test';
 		process.env.JWT_ACCESS_SECRET =
 			process.env.JWT_ACCESS_SECRET ||
@@ -35,7 +38,7 @@ export class TestAppHelper {
 			process.env.JWT_REFRESH_SECRET ||
 			'test-jwt-refresh-secret-32-chars-long-fallback!';
 
-		const moduleFixture: TestingModule = await Test.createTestingModule({
+		const builder = Test.createTestingModule({
 			imports: [AppModule],
 		})
 			.overrideProvider(MongoConnection)
@@ -50,10 +53,15 @@ export class TestAppHelper {
 				sendWelcomeEmail: () => Promise.resolve(),
 				sendEmailVerificationEmail: () => Promise.resolve(),
 				sendPasswordResetEmail: () => Promise.resolve(),
-			})
-			.overrideGuard(ThrottlerGuard)
-			.useValue({ canActivate: () => true })
-			.compile();
+			});
+
+		if (!options.enableThrottler) {
+			builder.overrideGuard(ThrottlerGuard).useValue({
+				canActivate: () => true,
+			});
+		}
+
+		const moduleFixture: TestingModule = await builder.compile();
 
 		const app = moduleFixture.createNestApplication();
 

@@ -51,4 +51,33 @@ describe('AppController (e2e)', () => {
 		// Conceal backend technology
 		expect(res.headers['x-powered-by']).toBeUndefined();
 	});
+
+	it('skips rate limiting on health probes and enforces strict limits on password reset', async () => {
+		const mongoUri = await MongoMemoryTestHelper.start();
+		const throttledApp = await TestAppHelper.create(mongoUri, {
+			enableThrottler: true,
+		});
+
+		try {
+			for (let i = 0; i < 10; i++) {
+				await request(throttledApp.getHttpServer())
+					.get('/api/v1/health/live')
+					.expect(200);
+			}
+
+			for (let i = 0; i < 3; i++) {
+				await request(throttledApp.getHttpServer())
+					.post('/api/v1/auth/forgot-password')
+					.send({ email: 'rate-limit@armoniq.com' })
+					.expect(200);
+			}
+
+			await request(throttledApp.getHttpServer())
+				.post('/api/v1/auth/forgot-password')
+				.send({ email: 'rate-limit@armoniq.com' })
+				.expect(429);
+		} finally {
+			await throttledApp.close();
+		}
+	});
 });

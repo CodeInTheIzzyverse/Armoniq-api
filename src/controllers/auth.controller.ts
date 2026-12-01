@@ -47,7 +47,7 @@ export class AuthController {
 	) {}
 
 	@Post(API_ROUTES.AUTH.LOGIN)
-	@Throttle({ auth: { limit: 5, ttl: 60_000 } })
+	@Throttle({ default: { limit: 5, ttl: 60_000 } })
 	@HttpCode(HttpStatus.OK)
 	@ApiOperation({
 		summary: 'Authenticate a user',
@@ -143,7 +143,7 @@ export class AuthController {
 	}
 
 	@Post(API_ROUTES.AUTH.REGISTER)
-	@Throttle({ auth: { limit: 5, ttl: 60_000 } })
+	@Throttle({ default: { limit: 5, ttl: 60_000 } })
 	@HttpCode(HttpStatus.CREATED)
 	@ApiOperation({
 		summary: 'Register a new user',
@@ -204,7 +204,7 @@ export class AuthController {
 	}
 
 	@Post(API_ROUTES.AUTH.FORGOT_PASSWORD)
-	@Throttle({ passwordReset: { limit: 3, ttl: 900_000 } })
+	@Throttle({ default: { limit: 3, ttl: 900_000 } })
 	@HttpCode(HttpStatus.OK)
 	@ApiOperation({
 		summary: 'Request a password reset',
@@ -224,7 +224,7 @@ export class AuthController {
 	}
 
 	@Post(API_ROUTES.AUTH.RESET_PASSWORD)
-	@Throttle({ passwordReset: { limit: 3, ttl: 900_000 } })
+	@Throttle({ default: { limit: 3, ttl: 900_000 } })
 	@HttpCode(HttpStatus.OK)
 	@ApiOperation({
 		summary: 'Reset a password',
@@ -247,7 +247,7 @@ export class AuthController {
 	}
 
 	@Post(API_ROUTES.AUTH.RESEND_VERIFICATION)
-	@Throttle({ auth: { limit: 5, ttl: 60_000 } })
+	@Throttle({ default: { limit: 5, ttl: 60_000 } })
 	@HttpCode(HttpStatus.OK)
 	@ApiOperation({
 		summary: 'Resend verification email',

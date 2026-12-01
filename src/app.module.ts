@@ -67,16 +67,6 @@ import { MongoSanitizeMiddleware } from './middleware/mongo-sanitize.middleware'
 				ttl: 60_000,
 				limit: 100,
 			},
-			{
-				name: 'auth',
-				ttl: 60_000,
-				limit: 5,
-			},
-			{
-				name: 'passwordReset',
-				ttl: 900_000,
-				limit: 3,
-			},
 		]),
 		DatabaseModule,
 		UsersModule,
@@ -126,6 +116,6 @@ import { MongoSanitizeMiddleware } from './middleware/mongo-sanitize.middleware'
 })
 export class AppModule implements NestModule {
 	configure(consumer: MiddlewareConsumer): void {
-		consumer.apply(MongoSanitizeMiddleware).forRoutes('*');
+		consumer.apply(MongoSanitizeMiddleware).forRoutes('{*path}');
 	}
 }
