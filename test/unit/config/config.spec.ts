@@ -22,7 +22,7 @@ describe('Configuration Loaders & Environment Validation', () => {
 		process.env.NODE_ENV = 'production';
 		process.env.PORT = '8080';
 		process.env.FRONTEND_URLS =
-			' https://armoniq.com , https://admin.armoniq.com ';
+			' https://armoniq.com/ , https://admin.armoniq.com/// ';
 		delete process.env.TRUST_PROXY;
 		delete process.env.SWAGGER_ENABLED;
 		delete process.env.LOG_LEVEL;

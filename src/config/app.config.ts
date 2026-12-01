@@ -21,6 +21,14 @@ function parseBooleanEnv(
 	return value.toLowerCase() === 'true' || value === '1';
 }
 
+function normalizeOriginUrl(rawUrl: string): string {
+	let trimmed = rawUrl.trim();
+	while (trimmed.endsWith('/')) {
+		trimmed = trimmed.slice(0, -1);
+	}
+	return trimmed;
+}
+
 export default registerAs('app', (): AppConfig => {
 	const nodeEnv = process.env.NODE_ENV || 'development';
 	const isProduction = nodeEnv === 'production';
@@ -34,7 +42,7 @@ export default registerAs('app', (): AppConfig => {
 			'http://localhost:3000,http://localhost:3001'
 		)
 			.split(',')
-			.map((url) => url.trim())
+			.map(normalizeOriginUrl)
 			.filter(Boolean),
 		trustProxy: parseBooleanEnv(process.env.TRUST_PROXY, isProduction),
 		swaggerEnabled: parseBooleanEnv(
