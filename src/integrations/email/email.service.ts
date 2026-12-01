@@ -11,28 +11,38 @@ import {
 @Injectable()
 export class EmailService {
 	private readonly logger = new Logger(EmailService.name);
-	private readonly resend: Resend;
+	private readonly resend: Resend | null;
 	private readonly fromEmail: string;
 	private readonly fromName: string;
 
 	constructor(private readonly configService: ConfigService<EmailConfig>) {
-		const apiKey = this.configService.get<string>('resendApiKey', {
-			infer: true,
-		});
+		const apiKey =
+			this.configService.get<string>('resendApiKey', { infer: true }) ||
+			this.configService.get<string>(
+				'email.resendApiKey' as keyof EmailConfig,
+			);
 		this.fromEmail =
 			this.configService.get<string>('mailFrom', { infer: true }) ||
+			this.configService.get<string>(
+				'email.mailFrom' as keyof EmailConfig,
+			) ||
 			'noreply@armoniq.com';
 		this.fromName =
 			this.configService.get<string>('mailFromName', { infer: true }) ||
+			this.configService.get<string>(
+				'email.mailFromName' as keyof EmailConfig,
+			) ||
 			'Armoniq';
 
 		if (!apiKey) {
 			this.logger.warn(
 				'RESEND_API_KEY is not configured. Email sending will be disabled.',
 			);
+			this.resend = null;
+			return;
 		}
 
-		this.resend = new Resend(apiKey || '');
+		this.resend = new Resend(apiKey);
 	}
 
 	async sendWelcomeEmail(
@@ -40,6 +50,13 @@ export class EmailService {
 		userName: string,
 		verificationUrl: string,
 	): Promise<void> {
+		if (!this.resend) {
+			this.logger.warn(
+				`Skipping welcome email to ${to} because RESEND_API_KEY is not configured.`,
+			);
+			return;
+		}
+
 		const html = buildWelcomeEmailTemplate({
 			userName,
 			verificationUrl,
@@ -97,6 +114,13 @@ export class EmailService {
 		subject: string,
 		html: string,
 	): Promise<void> {
+		if (!this.resend) {
+			this.logger.warn(
+				`Skipping email "${subject}" to ${to} because RESEND_API_KEY is not configured.`,
+			);
+			return;
+		}
+
 		try {
 			const result = await this.resend.emails.send({
 				from: `${this.fromName} <${this.fromEmail}>`,

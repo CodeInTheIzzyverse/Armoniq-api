@@ -9,6 +9,7 @@ import helmet from 'helmet';
 import { ThrottlerGuard } from '@nestjs/throttler';
 import { AppModule } from '../../src/app.module';
 import { MongoConnection } from '../../src/database/mongo.connection';
+import { EmailService } from '../../src/integrations/email/email.service';
 import { JwtTokenService } from '../../src/services/jwt.service';
 import { UserRole } from '../../src/enums/user-role.enum';
 
@@ -43,6 +44,12 @@ export class TestAppHelper {
 					uri: mongoUri,
 					connectTimeoutMS: 5000,
 				}),
+			})
+			.overrideProvider(EmailService)
+			.useValue({
+				sendWelcomeEmail: () => Promise.resolve(),
+				sendEmailVerificationEmail: () => Promise.resolve(),
+				sendPasswordResetEmail: () => Promise.resolve(),
 			})
 			.overrideGuard(ThrottlerGuard)
 			.useValue({ canActivate: () => true })

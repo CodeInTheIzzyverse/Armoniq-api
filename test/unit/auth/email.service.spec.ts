@@ -78,4 +78,26 @@ describe('EmailService and templates', () => {
 			}),
 		).toContain('https://example.com/reset');
 	});
+
+	it('disables email sending gracefully when RESEND_API_KEY is not configured', async () => {
+		const unconfiguredService = new EmailService({
+			get: vi.fn(() => undefined),
+		} as unknown as ConfigService<EmailConfig>);
+
+		await expect(
+			unconfiguredService.sendWelcomeEmail(
+				'user@example.com',
+				'John',
+				'https://example.com/verify',
+			),
+		).resolves.toBeUndefined();
+		await expect(
+			unconfiguredService.sendEmailVerificationEmail(
+				'user@example.com',
+				'John',
+				'https://example.com/verify',
+			),
+		).resolves.toBeUndefined();
+		expect(send).not.toHaveBeenCalled();
+	});
 });
