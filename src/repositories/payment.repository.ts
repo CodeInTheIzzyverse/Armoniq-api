@@ -90,7 +90,11 @@ export class PaymentRepository {
 		delete updateData.userId;
 
 		const updated = await this.paymentModel
-			.findByIdAndUpdate(id, { $set: updateData }, { new: true })
+			.findByIdAndUpdate(
+				id,
+				{ $set: updateData },
+				{ returnDocument: 'after' },
+			)
 			.lean()
 			.exec();
 
@@ -111,7 +115,7 @@ export class PaymentRepository {
 			.findOneAndUpdate(
 				{ reference },
 				{ $set: updateData },
-				{ new: true },
+				{ returnDocument: 'after' },
 			)
 			.lean()
 			.exec();

@@ -42,7 +42,10 @@ describe('AuthService Persistence (Integration with Real MongoDB)', () => {
 		await MongoMemoryTestHelper.start();
 
 		const userModel = (mongoose.models.User ||
-			mongoose.model<User>('User', UserSchema)) as unknown as mongoose.Model<UserDocument>;
+			mongoose.model<User>(
+				'User',
+				UserSchema,
+			)) as unknown as mongoose.Model<UserDocument>;
 		loginAttemptModel = (mongoose.models.LoginAttempt ||
 			mongoose.model<LoginAttempt>(
 				'LoginAttempt',
@@ -68,7 +71,8 @@ describe('AuthService Persistence (Integration with Real MongoDB)', () => {
 			get: (key: string) => {
 				if (key === 'auth') {
 					return {
-						jwtAccessSecret: 'test-jwt-access-secret-32-chars-long!',
+						jwtAccessSecret:
+							'test-jwt-access-secret-32-chars-long!',
 						jwtRefreshSecret:
 							'test-jwt-refresh-secret-32-chars-long!',
 						jwtAccessExpiresIn: '15m',

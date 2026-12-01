@@ -1,6 +1,8 @@
 import {
 	ConflictException,
 	ForbiddenException,
+	HttpException,
+	HttpStatus,
 	Injectable,
 	Logger,
 	NotFoundException,
@@ -25,8 +27,11 @@ import { UserRepository } from '../repositories/user.repository';
 import { TokenService } from './token.service';
 import { LoginAttemptRepository } from '../repositories/login-attempt.repository';
 import { RefreshTokenRepository } from '../repositories/refresh-token.repository';
-import { hashPassword, verifyPassword } from '../utils/password';
-import * as argon2 from 'argon2';
+import {
+	dummyVerifyPassword,
+	hashPassword,
+	verifyPassword,
+} from '../utils/password';
 import { JwtTokenService } from './jwt.service';
 
 export interface LoginContext {
@@ -63,9 +68,28 @@ export class AuthService {
 		context: LoginContext,
 	): Promise<LoginResult> {
 		const email = loginDto.email.toLowerCase();
+
+		// Check account lockout due to recent consecutive failed attempts
+		const isLocked = await this.loginAttemptRepository.isLocked(email);
+		if (isLocked) {
+			await this.recordLoginAttempt({
+				email,
+				...context,
+				success: false,
+				reason: LoginAttemptReason.RATE_LIMITED,
+			});
+			throw new HttpException(
+				AUTH_MESSAGES.LOGIN.ACCOUNT_LOCKED,
+				HttpStatus.TOO_MANY_REQUESTS,
+			);
+		}
+
 		const user = await this.userRepository.findByEmail(email);
 
 		if (!user) {
+			// Timing-attack mitigation: dummy verification to prevent email enumeration
+			await dummyVerifyPassword(loginDto.password);
+
 			await this.recordLoginAttempt({
 				email,
 				...context,
@@ -121,7 +145,7 @@ export class AuthService {
 		const tokens = await this.jwtTokenService.generateTokens(user.id);
 		await this.refreshTokenRepository.create({
 			userId: user.id,
-			tokenHash: await argon2.hash(tokens.refreshToken),
+			tokenHash: await hashPassword(tokens.refreshToken),
 			expiresAt: new Date(
 				Date.now() + tokens.refreshTokenExpiresIn * 1000,
 			),
@@ -180,7 +204,7 @@ export class AuthService {
 		const tokens = await this.jwtTokenService.generateTokens(user.id);
 		const replacement = await this.refreshTokenRepository.create({
 			userId: user.id,
-			tokenHash: await argon2.hash(tokens.refreshToken),
+			tokenHash: await hashPassword(tokens.refreshToken),
 			expiresAt: new Date(
 				Date.now() + tokens.refreshTokenExpiresIn * 1000,
 			),
@@ -235,7 +259,7 @@ export class AuthService {
 		refreshToken: string,
 	) {
 		for (const storedToken of storedTokens) {
-			if (await argon2.verify(storedToken.tokenHash, refreshToken)) {
+			if (await verifyPassword(refreshToken, storedToken.tokenHash)) {
 				return storedToken;
 			}
 		}

@@ -8,11 +8,7 @@ import {
 	OrderSchema,
 } from '../../../src/database/schemas/order.schema';
 import { User, UserSchema } from '../../../src/database/schemas/user.schema';
-import {
-	OrderStatus,
-	PaymentMethod,
-	PaymentStatus,
-} from '../../../src/enums';
+import { OrderStatus, PaymentMethod, PaymentStatus } from '../../../src/enums';
 
 describe('OrderRepository (Integration with Real MongoDB)', () => {
 	let repository: OrderRepository;
@@ -27,7 +23,10 @@ describe('OrderRepository (Integration with Real MongoDB)', () => {
 			mongoose.model<User>('User', UserSchema);
 		}
 		orderModel = (mongoose.models.Order ||
-			mongoose.model<Order>('Order', OrderSchema)) as unknown as mongoose.Model<OrderDocument>;
+			mongoose.model<Order>(
+				'Order',
+				OrderSchema,
+			)) as unknown as mongoose.Model<OrderDocument>;
 		repository = new OrderRepository(orderModel);
 	});
 

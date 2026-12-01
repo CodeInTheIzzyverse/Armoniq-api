@@ -215,7 +215,7 @@ describe('PaymentRepository', () => {
 			expect(MockPaymentModel.findOneAndUpdate).toHaveBeenCalledWith(
 				{ reference: 'ARM-order-12345' },
 				{ $set: { status: PaymentStatusType.COMPLETED } },
-				{ new: true },
+				{ returnDocument: 'after' },
 			);
 			expect(result?.status).toBe(PaymentStatusType.COMPLETED);
 		});

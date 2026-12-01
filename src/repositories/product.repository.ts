@@ -61,7 +61,11 @@ export class ProductRepository {
 		}
 
 		const updated = await this.productModel
-			.findByIdAndUpdate(id, { $set: updateData }, { new: true })
+			.findByIdAndUpdate(
+				id,
+				{ $set: updateData },
+				{ returnDocument: 'after' },
+			)
 			.lean()
 			.exec();
 

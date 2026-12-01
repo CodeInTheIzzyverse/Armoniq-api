@@ -40,7 +40,7 @@ export class UserRepository {
 		updateUser: UpdateUserModel,
 	): Promise<UserModel | null> {
 		const user = await this.userModel
-			.findByIdAndUpdate(id, updateUser, { new: true })
+			.findByIdAndUpdate(id, updateUser, { returnDocument: 'after' })
 			.lean()
 			.exec();
 		return user ? this.mapToModel(user as UserDocument) : null;

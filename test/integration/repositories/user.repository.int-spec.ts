@@ -16,7 +16,10 @@ describe('UserRepository (Integration with Real MongoDB)', () => {
 	beforeAll(async () => {
 		await MongoMemoryTestHelper.start();
 		userModel = (mongoose.models.User ||
-			mongoose.model<User>('User', UserSchema)) as unknown as mongoose.Model<UserDocument>;
+			mongoose.model<User>(
+				'User',
+				UserSchema,
+			)) as unknown as mongoose.Model<UserDocument>;
 		repository = new UserRepository(userModel);
 	});
 

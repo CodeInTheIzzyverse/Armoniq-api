@@ -16,7 +16,10 @@ describe('ProductRepository (Integration with Real MongoDB)', () => {
 	beforeAll(async () => {
 		await MongoMemoryTestHelper.start();
 		productModel = (mongoose.models.Product ||
-			mongoose.model<Product>('Product', ProductSchema)) as unknown as mongoose.Model<ProductDocument>;
+			mongoose.model<Product>(
+				'Product',
+				ProductSchema,
+			)) as unknown as mongoose.Model<ProductDocument>;
 		repository = new ProductRepository(productModel);
 	});
 

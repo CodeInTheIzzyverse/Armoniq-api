@@ -29,6 +29,10 @@ export const AUTH_MESSAGES = {
 			'Please verify your email address before logging in.',
 		ACCOUNT_DISABLED:
 			'Your account has been disabled. Please contact support.',
+		ACCOUNT_LOCKED:
+			'Account temporarily locked due to multiple failed login attempts. Please try again in 15 minutes.',
+		TOO_MANY_ATTEMPTS:
+			'Too many failed login attempts. Please try again later.',
 	},
 
 	// Password reset messages

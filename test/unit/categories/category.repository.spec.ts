@@ -184,7 +184,7 @@ describe('CategoryRepository', () => {
 			expect(MockCategoryModel.findByIdAndUpdate).toHaveBeenCalledWith(
 				mockValidId,
 				{ $set: { name: 'Acoustic Guitars' } },
-				{ new: true },
+				{ returnDocument: 'after' },
 			);
 			expect(result?.name).toBe('Acoustic Guitars');
 		});

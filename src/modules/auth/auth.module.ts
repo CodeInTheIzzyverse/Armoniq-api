@@ -41,9 +41,12 @@ import { PasswordResetRequestedHandler } from '../../events/password-reset-reque
 			imports: [ConfigModule],
 			inject: [ConfigService],
 			useFactory: (configService: ConfigService) => {
-				const secret = configService.get<string>(
-					'auth.jwtAccessSecret',
-				);
+				const secret =
+					configService.get<string>('auth.jwtAccessSecret') ||
+					(process.env.NODE_ENV === 'test'
+						? 'test-jwt-access-secret-32-chars-long-fallback!'
+						: undefined);
+
 				const expiresIn = configService.get<string>(
 					'auth.jwtAccessExpiresIn',
 				);

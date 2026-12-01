@@ -100,7 +100,11 @@ export class SubcategoryRepository {
 		}
 
 		const updated = await this.subcategoryModel
-			.findByIdAndUpdate(id, { $set: updateData }, { new: true })
+			.findByIdAndUpdate(
+				id,
+				{ $set: updateData },
+				{ returnDocument: 'after' },
+			)
 			.lean()
 			.exec();
 

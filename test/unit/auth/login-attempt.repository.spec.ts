@@ -40,4 +40,71 @@ describe('LoginAttemptRepository', () => {
 		);
 		expect(create.mock.calls[0]?.[0].userId).toBeInstanceOf(Types.ObjectId);
 	});
+
+	it('counts recent failed attempts correctly', async () => {
+		const countDocuments = vi.fn().mockResolvedValue(3);
+		const module = await Test.createTestingModule({
+			providers: [
+				LoginAttemptRepository,
+				{
+					provide: getModelToken(LoginAttempt.name),
+					useValue: { create: vi.fn(), countDocuments },
+				},
+			],
+		}).compile();
+		const repository = module.get<LoginAttemptRepository>(
+			LoginAttemptRepository,
+		);
+
+		const since = new Date(Date.now() - 15 * 60 * 1000);
+		const count = await repository.countRecentFailedAttempts(
+			'User@Example.com',
+			since,
+		);
+
+		expect(count).toBe(3);
+		expect(countDocuments).toHaveBeenCalledWith({
+			email: 'user@example.com',
+			success: false,
+			timestamp: { $gte: since },
+		});
+	});
+
+	it('returns true for isLocked when failed attempts meet or exceed threshold', async () => {
+		const countDocuments = vi.fn().mockResolvedValue(5);
+		const module = await Test.createTestingModule({
+			providers: [
+				LoginAttemptRepository,
+				{
+					provide: getModelToken(LoginAttempt.name),
+					useValue: { create: vi.fn(), countDocuments },
+				},
+			],
+		}).compile();
+		const repository = module.get<LoginAttemptRepository>(
+			LoginAttemptRepository,
+		);
+
+		const locked = await repository.isLocked('user@example.com', 5, 15);
+		expect(locked).toBe(true);
+	});
+
+	it('returns false for isLocked when failed attempts are below threshold', async () => {
+		const countDocuments = vi.fn().mockResolvedValue(2);
+		const module = await Test.createTestingModule({
+			providers: [
+				LoginAttemptRepository,
+				{
+					provide: getModelToken(LoginAttempt.name),
+					useValue: { create: vi.fn(), countDocuments },
+				},
+			],
+		}).compile();
+		const repository = module.get<LoginAttemptRepository>(
+			LoginAttemptRepository,
+		);
+
+		const locked = await repository.isLocked('user@example.com', 5, 15);
+		expect(locked).toBe(false);
+	});
 });

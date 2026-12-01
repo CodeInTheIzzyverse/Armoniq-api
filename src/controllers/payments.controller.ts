@@ -17,6 +17,7 @@ import {
 } from '@nestjs/swagger';
 import { API_ROUTES } from '../constants/routes';
 import { CurrentUser } from '../decorators/current-user.decorator';
+import { SkipThrottle } from '@nestjs/throttler';
 import { UserRole } from '../enums/user-role.enum';
 import { JwtAuthGuard } from '../guards/jwt-auth.guard';
 import { RolesGuard } from '../guards/roles.guard';
@@ -114,6 +115,7 @@ export class PaymentsController {
 	}
 
 	@Post(API_ROUTES.PAYMENTS.WEBHOOK_WOMPI)
+	@SkipThrottle()
 	@HttpCode(HttpStatus.OK)
 	@ApiOperation({
 		summary: 'Public webhook endpoint for Wompi payment events',

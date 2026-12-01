@@ -1,4 +1,4 @@
-import { Module, Type } from '@nestjs/common';
+import { MiddlewareConsumer, Module, NestModule, Type } from '@nestjs/common';
 import { APP_FILTER, APP_GUARD, APP_INTERCEPTOR } from '@nestjs/core';
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { ConfigModule } from '@nestjs/config';
@@ -41,6 +41,7 @@ import { HttpExceptionFilter } from './filters/http-exception.filter';
 import { LoggingInterceptor } from './interceptors/logging.interceptor';
 import { SerializationInterceptor } from './interceptors/serialization.interceptor';
 import { HateoasInterceptor } from './interceptors/hateoas.interceptor';
+import { MongoSanitizeMiddleware } from './middleware/mongo-sanitize.middleware';
 
 @Module({
 	imports: [
@@ -62,8 +63,19 @@ import { HateoasInterceptor } from './interceptors/hateoas.interceptor';
 		EventEmitterModule.forRoot(),
 		ThrottlerModule.forRoot([
 			{
+				name: 'default',
 				ttl: 60_000,
-				limit: 10,
+				limit: 100,
+			},
+			{
+				name: 'auth',
+				ttl: 60_000,
+				limit: 5,
+			},
+			{
+				name: 'passwordReset',
+				ttl: 900_000,
+				limit: 3,
 			},
 		]),
 		DatabaseModule,
@@ -112,4 +124,8 @@ import { HateoasInterceptor } from './interceptors/hateoas.interceptor';
 		},
 	],
 })
-export class AppModule {}
+export class AppModule implements NestModule {
+	configure(consumer: MiddlewareConsumer): void {
+		consumer.apply(MongoSanitizeMiddleware).forRoutes('*');
+	}
+}

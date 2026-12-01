@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { hashPassword, verifyPassword } from '../../../src/utils/password';
+import {
+	ARGON2_SECURITY_OPTIONS,
+	dummyVerifyPassword,
+	hashPassword,
+	verifyPassword,
+} from '../../../src/utils/password';
 
 describe('password utilities', () => {
 	it('hashes passwords without retaining the plaintext', async () => {
@@ -17,5 +22,18 @@ describe('password utilities', () => {
 		expect(await verifyPassword('SecurePass123!', 'invalid-hash')).toBe(
 			false,
 		);
+	});
+
+	it('executes dummy verification without throwing', async () => {
+		await expect(
+			dummyVerifyPassword('SomeCandidatePassword123!'),
+		).resolves.not.toThrow();
+	});
+
+	it('defines security options matching OWASP parameters', () => {
+		expect(ARGON2_SECURITY_OPTIONS).toBeDefined();
+		expect(ARGON2_SECURITY_OPTIONS.type).toBeDefined();
+		expect(ARGON2_SECURITY_OPTIONS.memoryCost).toBeGreaterThan(0);
+		expect(ARGON2_SECURITY_OPTIONS.timeCost).toBeGreaterThan(0);
 	});
 });

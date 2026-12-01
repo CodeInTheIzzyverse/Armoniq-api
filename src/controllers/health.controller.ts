@@ -6,6 +6,7 @@ import {
 	ServiceUnavailableException,
 } from '@nestjs/common';
 import { ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
+import { SkipThrottle } from '@nestjs/throttler';
 import { HealthService } from '../services/health.service';
 import {
 	HealthCheckResponse,
@@ -15,6 +16,7 @@ import {
 } from '../dto/health.dto';
 
 @ApiTags('Health')
+@SkipThrottle()
 @Controller('health')
 export class HealthController {
 	constructor(private readonly healthService: HealthService) {}

@@ -19,7 +19,11 @@ export class JwtStrategy extends PassportStrategy(Strategy, 'jwt') {
 		private readonly userRepository: UserRepository,
 	) {
 		const authConfig = configService.get<AuthConfig>('auth');
-		const secret = authConfig?.jwtAccessSecret;
+		const secret =
+			authConfig?.jwtAccessSecret ||
+			(process.env.NODE_ENV === 'test'
+				? 'test-jwt-access-secret-32-chars-long-fallback!'
+				: undefined);
 
 		if (!secret) {
 			throw new Error('JWT_ACCESS_SECRET is not configured');

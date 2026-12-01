@@ -80,7 +80,7 @@ export class AddressRepository {
 					userId: new Types.ObjectId(userId),
 				},
 				{ $set: data },
-				{ new: true },
+				{ returnDocument: 'after' },
 			)
 			.lean()
 			.exec();
@@ -127,7 +127,7 @@ export class AddressRepository {
 					userId: new Types.ObjectId(userId),
 				},
 				{ $set: { isDefault: true } },
-				{ new: true },
+				{ returnDocument: 'after' },
 			)
 			.lean()
 			.exec();

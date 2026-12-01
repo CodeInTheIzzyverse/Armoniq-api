@@ -113,7 +113,11 @@ export class BannerRepository {
 		delete updateData.id;
 
 		const updated = await this.bannerModel
-			.findByIdAndUpdate(id, { $set: updateData }, { new: true })
+			.findByIdAndUpdate(
+				id,
+				{ $set: updateData },
+				{ returnDocument: 'after' },
+			)
 			.lean()
 			.exec();
 

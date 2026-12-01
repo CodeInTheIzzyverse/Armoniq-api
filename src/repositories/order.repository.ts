@@ -131,7 +131,11 @@ export class OrderRepository {
 		delete updateData.customer;
 
 		const updated = await this.orderModel
-			.findByIdAndUpdate(id, { $set: updateData }, { new: true })
+			.findByIdAndUpdate(
+				id,
+				{ $set: updateData },
+				{ returnDocument: 'after' },
+			)
 			.populate('userId', 'firstName lastName email phone')
 			.lean()
 			.exec();

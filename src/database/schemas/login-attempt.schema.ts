@@ -39,3 +39,4 @@ export const LoginAttemptSchema = SchemaFactory.createForClass(LoginAttempt);
 LoginAttemptSchema.index({ email: 1 });
 LoginAttemptSchema.index({ ip: 1 });
 LoginAttemptSchema.index({ timestamp: 1 });
+LoginAttemptSchema.index({ email: 1, success: 1, timestamp: -1 });

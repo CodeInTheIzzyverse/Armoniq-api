@@ -9,7 +9,13 @@ export class MongoMemoryTestHelper {
 	 */
 	static async start(): Promise<string> {
 		if (!this.mongod) {
-			this.mongod = await MongoMemoryServer.create();
+			try {
+				this.mongod = await MongoMemoryServer.create();
+			} catch {
+				// Retry if a lockfile collision occurred across concurrent runs
+				await new Promise((resolve) => setTimeout(resolve, 2000));
+				this.mongod = await MongoMemoryServer.create();
+			}
 		}
 
 		const uri = this.mongod.getUri();

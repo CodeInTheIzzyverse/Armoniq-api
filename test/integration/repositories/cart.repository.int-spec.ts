@@ -18,7 +18,10 @@ describe('CartRepository (Integration with Real MongoDB)', () => {
 	beforeAll(async () => {
 		await MongoMemoryTestHelper.start();
 		cartModel = (mongoose.models.Cart ||
-			mongoose.model<Cart>('Cart', CartSchema)) as unknown as mongoose.Model<CartDocument>;
+			mongoose.model<Cart>(
+				'Cart',
+				CartSchema,
+			)) as unknown as mongoose.Model<CartDocument>;
 		repository = new CartRepository(cartModel);
 	});
 

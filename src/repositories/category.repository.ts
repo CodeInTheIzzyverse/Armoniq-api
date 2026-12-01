@@ -63,7 +63,7 @@ export class CategoryRepository {
 			return null;
 		}
 		const updated = await this.categoryModel
-			.findByIdAndUpdate(id, { $set: data }, { new: true })
+			.findByIdAndUpdate(id, { $set: data }, { returnDocument: 'after' })
 			.lean()
 			.exec();
 

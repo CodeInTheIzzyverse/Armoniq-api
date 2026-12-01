@@ -5,6 +5,7 @@ import {
 	VersioningType,
 } from '@nestjs/common';
 import cookieParser from 'cookie-parser';
+import helmet from 'helmet';
 import { ThrottlerGuard } from '@nestjs/throttler';
 import { AppModule } from '../../src/app.module';
 import { MongoConnection } from '../../src/database/mongo.connection';
@@ -25,6 +26,14 @@ export class TestAppHelper {
 	 * Bootstrap a fully configured NestJS application for E2E testing against an in-memory MongoDB.
 	 */
 	static async create(mongoUri: string): Promise<INestApplication> {
+		process.env.NODE_ENV = 'test';
+		process.env.JWT_ACCESS_SECRET =
+			process.env.JWT_ACCESS_SECRET ||
+			'test-jwt-access-secret-32-chars-long-fallback!';
+		process.env.JWT_REFRESH_SECRET =
+			process.env.JWT_REFRESH_SECRET ||
+			'test-jwt-refresh-secret-32-chars-long-fallback!';
+
 		const moduleFixture: TestingModule = await Test.createTestingModule({
 			imports: [AppModule],
 		})
@@ -46,6 +55,36 @@ export class TestAppHelper {
 			type: VersioningType.URI,
 			defaultVersion: '1',
 		});
+		app.use(
+			helmet({
+				contentSecurityPolicy: false,
+				crossOriginEmbedderPolicy: false,
+				crossOriginOpenerPolicy: { policy: 'same-origin' },
+				crossOriginResourcePolicy: { policy: 'cross-origin' },
+				frameguard: { action: 'deny' },
+				hidePoweredBy: true,
+				hsts: {
+					maxAge: 31_536_000,
+					includeSubDomains: true,
+					preload: true,
+				},
+				noSniff: true,
+				referrerPolicy: { policy: 'strict-origin-when-cross-origin' },
+			}),
+		);
+		app.use(
+			(
+				_req: unknown,
+				res: { setHeader: (name: string, value: string) => void },
+				next: () => void,
+			) => {
+				res.setHeader(
+					'Permissions-Policy',
+					'camera=(), microphone=(), geolocation=(self)',
+				);
+				next();
+			},
+		);
 		app.use(cookieParser());
 		app.useGlobalPipes(
 			new ValidationPipe({

@@ -126,7 +126,11 @@ export class BlogPostRepository {
 		delete updateData.authorId;
 
 		const updated = await this.blogPostModel
-			.findByIdAndUpdate(id, { $set: updateData }, { new: true })
+			.findByIdAndUpdate(
+				id,
+				{ $set: updateData },
+				{ returnDocument: 'after' },
+			)
 			.populate('authorId', 'firstName lastName email')
 			.lean()
 			.exec();

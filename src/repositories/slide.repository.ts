@@ -92,7 +92,11 @@ export class SlideRepository {
 		delete updateData.id;
 
 		const updated = await this.slideModel
-			.findByIdAndUpdate(id, { $set: updateData }, { new: true })
+			.findByIdAndUpdate(
+				id,
+				{ $set: updateData },
+				{ returnDocument: 'after' },
+			)
 			.lean()
 			.exec();
 

@@ -9,6 +9,7 @@ import {
 	Res,
 	UnauthorizedException,
 } from '@nestjs/common';
+import { Throttle } from '@nestjs/throttler';
 import { ConfigService } from '@nestjs/config';
 import type { Request, Response } from 'express';
 import {
@@ -46,6 +47,7 @@ export class AuthController {
 	) {}
 
 	@Post(API_ROUTES.AUTH.LOGIN)
+	@Throttle({ auth: { limit: 5, ttl: 60_000 } })
 	@HttpCode(HttpStatus.OK)
 	@ApiOperation({
 		summary: 'Authenticate a user',
@@ -141,6 +143,7 @@ export class AuthController {
 	}
 
 	@Post(API_ROUTES.AUTH.REGISTER)
+	@Throttle({ auth: { limit: 5, ttl: 60_000 } })
 	@HttpCode(HttpStatus.CREATED)
 	@ApiOperation({
 		summary: 'Register a new user',
@@ -201,6 +204,7 @@ export class AuthController {
 	}
 
 	@Post(API_ROUTES.AUTH.FORGOT_PASSWORD)
+	@Throttle({ passwordReset: { limit: 3, ttl: 900_000 } })
 	@HttpCode(HttpStatus.OK)
 	@ApiOperation({
 		summary: 'Request a password reset',
@@ -220,6 +224,7 @@ export class AuthController {
 	}
 
 	@Post(API_ROUTES.AUTH.RESET_PASSWORD)
+	@Throttle({ passwordReset: { limit: 3, ttl: 900_000 } })
 	@HttpCode(HttpStatus.OK)
 	@ApiOperation({
 		summary: 'Reset a password',
@@ -242,6 +247,7 @@ export class AuthController {
 	}
 
 	@Post(API_ROUTES.AUTH.RESEND_VERIFICATION)
+	@Throttle({ auth: { limit: 5, ttl: 60_000 } })
 	@HttpCode(HttpStatus.OK)
 	@ApiOperation({
 		summary: 'Resend verification email',
@@ -278,18 +284,25 @@ export class AuthController {
 			httpOnly: true,
 			secure,
 			sameSite: 'lax',
+			path: '/',
 			maxAge: result.response.accessTokenExpiresIn * 1000,
 		});
 		response.cookie(AUTH_COOKIES.REFRESH_TOKEN, result.refreshToken, {
 			httpOnly: true,
 			secure,
 			sameSite: 'lax',
+			path: '/',
 			maxAge: result.response.refreshTokenExpiresIn * 1000,
 		});
 	}
 
 	private clearTokenCookies(response: Response, secure: boolean): void {
-		const options = { httpOnly: true, secure, sameSite: 'lax' as const };
+		const options = {
+			httpOnly: true,
+			secure,
+			sameSite: 'lax' as const,
+			path: '/',
+		};
 		response.clearCookie(AUTH_COOKIES.ACCESS_TOKEN, options);
 		response.clearCookie(AUTH_COOKIES.REFRESH_TOKEN, options);
 	}

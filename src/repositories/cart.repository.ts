@@ -63,7 +63,7 @@ export class CartRepository {
 			.findOneAndUpdate(
 				{ userId: new Types.ObjectId(userId) },
 				{ $set: { items: mappedItems } },
-				{ new: true, upsert: true },
+				{ returnDocument: 'after', upsert: true },
 			)
 			.lean()
 			.exec();

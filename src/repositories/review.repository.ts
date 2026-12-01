@@ -134,7 +134,7 @@ export class ReviewRepository {
 		}
 
 		const updated = await this.reviewModel
-			.findByIdAndUpdate(id, { $set: data }, { new: true })
+			.findByIdAndUpdate(id, { $set: data }, { returnDocument: 'after' })
 			.populate('userId', 'firstName lastName email avatar')
 			.lean()
 			.exec();

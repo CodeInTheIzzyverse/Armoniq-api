@@ -29,7 +29,62 @@ async function bootstrap() {
 		allowedHeaders: ['Content-Type', 'Authorization'],
 	});
 
-	app.use(helmet());
+	app.use(
+		helmet({
+			contentSecurityPolicy:
+				nodeEnv === 'production'
+					? {
+							directives: {
+								defaultSrc: ["'self'"],
+								baseUri: ["'self'"],
+								fontSrc: ["'self'", 'https:', 'data:'],
+								imgSrc: [
+									"'self'",
+									'data:',
+									'https:',
+									'blob:',
+									'https://res.cloudinary.com',
+								],
+								objectSrc: ["'none'"],
+								scriptSrc: ["'self'"],
+								scriptSrcAttr: ["'none'"],
+								styleSrc: ["'self'", 'https:'],
+								upgradeInsecureRequests: [],
+								frameAncestors: ["'none'"],
+							},
+						}
+					: false,
+			crossOriginEmbedderPolicy: false,
+			crossOriginOpenerPolicy: { policy: 'same-origin' },
+			crossOriginResourcePolicy: { policy: 'cross-origin' },
+			dnsPrefetchControl: { allow: false },
+			frameguard: { action: 'deny' },
+			hidePoweredBy: true,
+			hsts: {
+				maxAge: 31_536_000,
+				includeSubDomains: true,
+				preload: true,
+			},
+			ieNoOpen: true,
+			noSniff: true,
+			referrerPolicy: { policy: 'strict-origin-when-cross-origin' },
+			xssFilter: true,
+		}),
+	);
+
+	app.use(
+		(
+			_req: unknown,
+			res: { setHeader: (name: string, value: string) => void },
+			next: () => void,
+		) => {
+			res.setHeader(
+				'Permissions-Policy',
+				'camera=(), microphone=(), geolocation=(self)',
+			);
+			next();
+		},
+	);
 	app.use(cookieParser());
 
 	app.useGlobalPipes(

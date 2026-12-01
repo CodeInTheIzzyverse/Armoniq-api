@@ -84,6 +84,8 @@ describe('AuthService', () => {
 					provide: LoginAttemptRepository,
 					useValue: {
 						create: vi.fn(),
+						isLocked: vi.fn().mockResolvedValue(false),
+						countRecentFailedAttempts: vi.fn().mockResolvedValue(0),
 					},
 				},
 				{
@@ -242,6 +244,27 @@ describe('AuthService', () => {
 			expect(createLoginAttempt).toHaveBeenCalledWith(
 				expect.objectContaining({
 					reason: LoginAttemptReason.EMAIL_NOT_VERIFIED,
+					success: false,
+				}),
+			);
+		});
+
+		it('locks the account and rejects login when brute-force threshold is reached', async () => {
+			vi.spyOn(loginAttemptRepository, 'isLocked').mockResolvedValue(
+				true,
+			);
+			const createLoginAttempt = vi.spyOn(
+				loginAttemptRepository,
+				'create',
+			);
+
+			await expect(service.login(loginDto, context)).rejects.toThrow(
+				AUTH_MESSAGES.LOGIN.ACCOUNT_LOCKED,
+			);
+
+			expect(createLoginAttempt).toHaveBeenCalledWith(
+				expect.objectContaining({
+					reason: LoginAttemptReason.RATE_LIMITED,
 					success: false,
 				}),
 			);
