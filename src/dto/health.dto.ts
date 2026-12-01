@@ -27,6 +27,20 @@ export class HealthCheckResponse {
 	uptime!: number;
 
 	@ApiProperty({
+		description: 'Runtime environment',
+		example: 'production',
+		required: false,
+	})
+	environment?: string;
+
+	@ApiProperty({
+		description: 'Application semantic version',
+		example: '1.0.0',
+		required: false,
+	})
+	version?: string;
+
+	@ApiProperty({
 		description: 'Service-specific health information',
 		example: {
 			database: { status: 'ok', latency: 5 },

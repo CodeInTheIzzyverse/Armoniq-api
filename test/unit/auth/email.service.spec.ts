@@ -79,6 +79,29 @@ describe('EmailService and templates', () => {
 		).toContain('https://example.com/reset');
 	});
 
+	it('sends welcome email and handles provider failures', async () => {
+		await service.sendWelcomeEmail(
+			'user@example.com',
+			'John',
+			'https://example.com/verify',
+		);
+
+		expect(send).toHaveBeenCalledWith(
+			expect.objectContaining({
+				subject: 'Welcome to Armoniq - Verify Your Email',
+			}),
+		);
+
+		send.mockResolvedValueOnce({ error: { message: 'rate limit' } });
+		await expect(
+			service.sendWelcomeEmail(
+				'user@example.com',
+				'John',
+				'https://example.com/verify',
+			),
+		).rejects.toThrow('Failed to send welcome email');
+	});
+
 	it('disables email sending gracefully when RESEND_API_KEY is not configured', async () => {
 		const unconfiguredService = new EmailService({
 			get: vi.fn(() => undefined),

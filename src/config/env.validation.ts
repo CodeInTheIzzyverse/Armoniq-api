@@ -111,6 +111,22 @@ class EnvironmentVariables {
 	@IsString()
 	@IsOptional()
 	SWAGGER_VERSION?: string;
+
+	@IsString()
+	@IsOptional()
+	SWAGGER_ENABLED?: string;
+
+	@IsString()
+	@IsOptional()
+	TRUST_PROXY?: string;
+
+	@IsString()
+	@IsOptional()
+	LOG_LEVEL?: string;
+
+	@IsString()
+	@IsOptional()
+	APP_VERSION?: string;
 }
 
 export function validate(config: Record<string, unknown>) {

@@ -1,19 +1,60 @@
 import { NestFactory } from '@nestjs/core';
-import { ValidationPipe, VersioningType } from '@nestjs/common';
+import {
+	Logger,
+	LogLevel,
+	ValidationPipe,
+	VersioningType,
+} from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
+import { NestExpressApplication } from '@nestjs/platform-express';
 import helmet from 'helmet';
 import cookieParser from 'cookie-parser';
 import { AppModule } from './app.module';
 import { setupSwagger } from './config/swagger-setup';
 
+function resolveLoggerLevels(): LogLevel[] {
+	const isProduction = process.env.NODE_ENV === 'production';
+	const configuredLevel = process.env.LOG_LEVEL?.toLowerCase();
+
+	if (configuredLevel === 'error') {
+		return ['error'];
+	}
+	if (configuredLevel === 'warn') {
+		return ['error', 'warn'];
+	}
+	if (configuredLevel === 'verbose') {
+		return ['error', 'warn', 'log', 'debug', 'verbose'];
+	}
+	if (configuredLevel === 'debug') {
+		return ['error', 'warn', 'log', 'debug'];
+	}
+
+	return isProduction
+		? ['error', 'warn', 'log']
+		: ['error', 'warn', 'log', 'debug'];
+}
+
 async function bootstrap() {
-	const app = await NestFactory.create(AppModule);
+	const app = await NestFactory.create<NestExpressApplication>(AppModule, {
+		logger: resolveLoggerLevels(),
+	});
+	const logger = new Logger('Bootstrap');
 	const configService = app.get(ConfigService);
 
 	const port = configService.get<number>('app.port') || 4000;
 	const apiPrefix = configService.get<string>('app.apiPrefix') || 'api';
 	const frontendUrls = configService.get<string[]>('app.frontendUrls') || [];
 	const nodeEnv = configService.get<string>('app.nodeEnv') || 'development';
+	const trustProxy = configService.get<boolean>('app.trustProxy') ?? false;
+	const swaggerEnabled =
+		configService.get<boolean>('app.swaggerEnabled') ??
+		nodeEnv !== 'production';
+
+	if (trustProxy) {
+		app.set('trust proxy', 1);
+	}
+
+	app.enableShutdownHooks();
 
 	app.setGlobalPrefix(apiPrefix);
 
@@ -26,13 +67,14 @@ async function bootstrap() {
 		origin: frontendUrls,
 		credentials: true,
 		methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
-		allowedHeaders: ['Content-Type', 'Authorization'],
+		allowedHeaders: ['Content-Type', 'Authorization', 'X-Request-Id'],
+		exposedHeaders: ['X-Request-Id'],
 	});
 
 	app.use(
 		helmet({
 			contentSecurityPolicy:
-				nodeEnv === 'production'
+				nodeEnv === 'production' && !swaggerEnabled
 					? {
 							directives: {
 								defaultSrc: ["'self'"],
@@ -98,18 +140,16 @@ async function bootstrap() {
 		}),
 	);
 
-	if (nodeEnv !== 'production') {
+	if (swaggerEnabled) {
 		setupSwagger(app, configService);
 	}
 
-	await app.listen(port);
-	console.log(
-		`Application is running on: http://localhost:${port}/${apiPrefix}`,
+	await app.listen(port, '0.0.0.0');
+	logger.log(
+		`Armoniq API (${nodeEnv}) listening on port ${port} with prefix /${apiPrefix}`,
 	);
-	if (nodeEnv !== 'production') {
-		console.log(
-			`Swagger documentation available at: http://localhost:${port}/docs`,
-		);
+	if (swaggerEnabled) {
+		logger.log(`Swagger documentation available at /docs`);
 	}
 }
 void bootstrap();

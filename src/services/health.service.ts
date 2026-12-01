@@ -39,6 +39,8 @@ export class HealthService {
 			status: overallStatus,
 			timestamp: new Date().toISOString(),
 			uptime: (Date.now() - this.startTime) / 1000,
+			environment: process.env.NODE_ENV || 'development',
+			version: process.env.APP_VERSION || '1.0.0',
 			info,
 		};
 	}
@@ -102,11 +104,13 @@ export class HealthService {
 		status: HealthStatus;
 		used: string;
 		total: string;
+		rss: string;
 		percentage: number;
 	} {
 		const memUsage = process.memoryUsage();
 		const usedMB = Math.round(memUsage.heapUsed / 1024 / 1024);
 		const totalMB = Math.round(memUsage.heapTotal / 1024 / 1024);
+		const rssMB = Math.round(memUsage.rss / 1024 / 1024);
 		const percentage = Math.round(
 			(memUsage.heapUsed / memUsage.heapTotal) * 100,
 		);
@@ -118,6 +122,7 @@ export class HealthService {
 			status,
 			used: `${usedMB}MB`,
 			total: `${totalMB}MB`,
+			rss: `${rssMB}MB`,
 			percentage,
 		};
 	}

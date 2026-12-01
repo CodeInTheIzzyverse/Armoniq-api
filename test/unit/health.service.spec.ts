@@ -53,9 +53,14 @@ describe('HealthService', () => {
 			expect(result.status).toBe(HealthStatus.OK);
 			expect(result.timestamp).toBeDefined();
 			expect(result.uptime).toBeGreaterThanOrEqual(0);
+			expect(result.environment).toBeDefined();
+			expect(result.version).toBeDefined();
 			expect(result.info).toBeDefined();
 			expect(result.info?.database).toBeDefined();
 			expect(result.info?.memory).toBeDefined();
+			expect((result.info?.memory as { rss?: string })?.rss).toMatch(
+				/^\d+MB$/,
+			);
 		});
 
 		it('should return degraded status when database check fails', async () => {
