@@ -3,6 +3,7 @@ import { ConfigService } from '@nestjs/config';
 import { OnEvent } from '@nestjs/event-emitter';
 import { AppConfig } from '../config/app.config';
 import { EmailService } from '../integrations/email/email.service';
+import { resolveFrontendUrlForRole } from '../utils/frontend-url';
 import { PasswordResetRequestedEvent } from './password-reset-requested.event';
 
 @Injectable()
@@ -23,7 +24,7 @@ export class PasswordResetRequestedHandler {
 			this.configService.get<string[]>('frontendUrls', {
 				infer: true,
 			});
-		const frontendUrl = frontendUrls?.[0] || 'http://localhost:3000';
+		const frontendUrl = resolveFrontendUrlForRole(frontendUrls, event.role);
 		const resetUrl = `${frontendUrl}/reset-password?token=${encodeURIComponent(event.resetToken)}&userId=${encodeURIComponent(event.userId)}`;
 		try {
 			await this.emailService.sendPasswordResetEmail(

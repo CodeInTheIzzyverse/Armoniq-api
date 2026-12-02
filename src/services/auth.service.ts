@@ -324,6 +324,7 @@ export class AuthService {
 				user.email,
 				user.firstName,
 				tokenResult.token,
+				user.role,
 			),
 		);
 
@@ -416,6 +417,7 @@ export class AuthService {
 					user.email,
 					user.firstName,
 					token.token,
+					user.role,
 				),
 			);
 		}
@@ -472,6 +474,7 @@ export class AuthService {
 				user.email,
 				user.firstName,
 				tokenResult.token,
+				user.role,
 			),
 		);
 
