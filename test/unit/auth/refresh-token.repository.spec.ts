@@ -58,9 +58,10 @@ describe('RefreshTokenRepository', () => {
 			createdAt: new Date(),
 			updatedAt: new Date(),
 		};
-		const find = vi.fn().mockReturnValue({
+		const sort = vi.fn().mockReturnValue({
 			lean: () => ({ exec: () => Promise.resolve([token]) }),
 		});
+		const find = vi.fn().mockReturnValue({ sort });
 		const findByIdAndUpdate = vi.fn().mockReturnValue({
 			exec: () => Promise.resolve(),
 		});

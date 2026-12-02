@@ -43,6 +43,7 @@ export class RefreshTokenRepository {
 	async findByUserId(userId: string): Promise<RefreshTokenModel[]> {
 		const tokens = await this.refreshTokenModel
 			.find({ userId: new Types.ObjectId(userId) })
+			.sort({ createdAt: -1 })
 			.lean()
 			.exec();
 		return tokens.map((token) =>

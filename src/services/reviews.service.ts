@@ -154,6 +154,46 @@ export class ReviewsService {
 		};
 	}
 
+	async getAdminReviews(
+		query: ReviewsQueryDto,
+	): Promise<PaginatedResponseDto<ReviewResponseDto>> {
+		const {
+			page = 1,
+			limit = 20,
+			rating,
+			productId,
+			isApproved,
+			sortBy,
+			sortOrder,
+		} = query;
+
+		const { items, total } = await this.reviewRepository.findAll(
+			{
+				productId,
+				rating,
+				isApproved,
+			},
+			page,
+			limit,
+			sortBy,
+			sortOrder,
+		);
+
+		const pages = Math.ceil(total / limit) || 1;
+
+		return {
+			data: items.map((item) => this.mapToResponseDto(item)),
+			meta: {
+				total,
+				page,
+				limit,
+				pages,
+				hasNextPage: page < pages,
+				hasPreviousPage: page > 1,
+			},
+		};
+	}
+
 	async getProductReviewSummary(
 		productId: string,
 	): Promise<ReviewSummaryDto> {

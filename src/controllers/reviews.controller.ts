@@ -82,6 +82,24 @@ export class ReviewsController {
 		return this.reviewsService.getProductReviewSummary(productId);
 	}
 
+	@Get('admin')
+	@UseGuards(JwtAuthGuard, RolesGuard)
+	@Roles(UserRole.ADMIN)
+	@ApiBearerAuth()
+	@ApiOperation({
+		summary: 'Get all product reviews for moderation (Admin only)',
+	})
+	@ApiResponse({
+		status: 200,
+		description: 'Admin reviews retrieved successfully',
+		type: PaginatedResponseDto<ReviewResponseDto>,
+	})
+	async getAdminReviews(
+		@Query() query: ReviewsQueryDto,
+	): Promise<PaginatedResponseDto<ReviewResponseDto>> {
+		return this.reviewsService.getAdminReviews(query);
+	}
+
 	@Get(':id')
 	@ApiOperation({ summary: 'Get a single review by ID' })
 	@ApiParam({ name: 'id', description: 'Review ID' })

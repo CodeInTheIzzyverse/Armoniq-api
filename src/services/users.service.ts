@@ -8,10 +8,14 @@ import { UserRepository } from '../repositories/user.repository';
 import { RefreshTokenRepository } from '../repositories/refresh-token.repository';
 import { AddressRepository } from '../repositories/address.repository';
 import { FavoriteRepository } from '../repositories/favorite.repository';
+import { LoginAttemptRepository } from '../repositories/login-attempt.repository';
 import { OrderRepository } from '../repositories/order.repository';
+import { AddressResponseDto } from '../dto/addresses';
 import {
 	AccountDashboardDto,
 	ChangePasswordDto,
+	LoginAttemptResponseDto,
+	LoginAttemptsQueryDto,
 	UpdateProfileDto,
 	UpdateUserDto,
 	UsersQueryDto,
@@ -34,6 +38,8 @@ export class UsersService {
 		private readonly favoriteRepository?: FavoriteRepository,
 		@Optional()
 		private readonly orderRepository?: OrderRepository,
+		@Optional()
+		private readonly loginAttemptRepository?: LoginAttemptRepository,
 	) {}
 
 	async getProfile(userId: string): Promise<UserResponseDto> {
@@ -164,6 +170,89 @@ export class UsersService {
 				limit,
 				pages: Math.ceil(total / limit),
 				hasNextPage: page < Math.ceil(total / limit),
+				hasPreviousPage: page > 1,
+			},
+		};
+	}
+
+	async findById(userId: string): Promise<UserResponseDto> {
+		const user = await this.userRepository.findById(userId);
+		if (!user) {
+			throw new NotFoundException('User not found');
+		}
+		return this.mapToResponseDto(user);
+	}
+
+	async getUserAddresses(userId: string): Promise<AddressResponseDto[]> {
+		const user = await this.userRepository.findById(userId);
+		if (!user) {
+			throw new NotFoundException('User not found');
+		}
+
+		if (!this.addressRepository) {
+			return [];
+		}
+
+		const addresses = await this.addressRepository.findAllByUserId(userId);
+		return addresses.map((addr) => ({
+			id: addr.id,
+			userId: addr.userId,
+			name: addr.name,
+			address: addr.address,
+			details: addr.details,
+			city: addr.city,
+			state: addr.state,
+			country: addr.country,
+			postalCode: addr.postalCode,
+			latitude: addr.latitude,
+			longitude: addr.longitude,
+			isDefault: addr.isDefault,
+			createdAt: addr.createdAt,
+			updatedAt: addr.updatedAt,
+		}));
+	}
+
+	async getLoginAttempts(
+		query: LoginAttemptsQueryDto,
+		userId?: string,
+	): Promise<PaginatedResponseDto<LoginAttemptResponseDto>> {
+		const page = query.page ?? 1;
+		const limit = query.limit ?? 50;
+
+		if (!this.loginAttemptRepository) {
+			return {
+				data: [],
+				meta: {
+					total: 0,
+					page,
+					limit,
+					pages: 1,
+					hasNextPage: false,
+					hasPreviousPage: false,
+				},
+			};
+		}
+
+		const { items, total } = await this.loginAttemptRepository.findAll(
+			{
+				userId,
+				email: query.email,
+				success: query.success,
+				reason: query.reason,
+			},
+			page,
+			limit,
+		);
+
+		const pages = Math.ceil(total / limit) || 1;
+		return {
+			data: items,
+			meta: {
+				total,
+				page,
+				limit,
+				pages,
+				hasNextPage: page < pages,
 				hasPreviousPage: page > 1,
 			},
 		};

@@ -32,6 +32,7 @@ import {
 	hashPassword,
 	verifyPassword,
 } from '../utils/password';
+import { hashRefreshToken, verifyRefreshTokenHash } from '../utils/token-hash';
 import { JwtTokenService } from './jwt.service';
 
 export interface LoginContext {
@@ -145,7 +146,7 @@ export class AuthService {
 		const tokens = await this.jwtTokenService.generateTokens(user.id);
 		await this.refreshTokenRepository.create({
 			userId: user.id,
-			tokenHash: await hashPassword(tokens.refreshToken),
+			tokenHash: hashRefreshToken(tokens.refreshToken),
 			expiresAt: new Date(
 				Date.now() + tokens.refreshTokenExpiresIn * 1000,
 			),
@@ -204,7 +205,7 @@ export class AuthService {
 		const tokens = await this.jwtTokenService.generateTokens(user.id);
 		const replacement = await this.refreshTokenRepository.create({
 			userId: user.id,
-			tokenHash: await hashPassword(tokens.refreshToken),
+			tokenHash: hashRefreshToken(tokens.refreshToken),
 			expiresAt: new Date(
 				Date.now() + tokens.refreshTokenExpiresIn * 1000,
 			),
@@ -237,11 +238,15 @@ export class AuthService {
 					this.jwtTokenService.verifyRefreshToken(refreshToken);
 				const storedTokens =
 					await this.refreshTokenRepository.findByUserId(payload.sub);
+				const now = new Date();
+				const activeTokens = storedTokens.filter(
+					(token) => !token.revokedAt && token.expiresAt > now,
+				);
 				const matchingToken = await this.findRefreshToken(
-					storedTokens,
+					activeTokens,
 					refreshToken,
 				);
-				if (matchingToken && !matchingToken.revokedAt) {
+				if (matchingToken) {
 					await this.refreshTokenRepository.revoke(matchingToken.id);
 				}
 			} catch {
@@ -259,7 +264,12 @@ export class AuthService {
 		refreshToken: string,
 	) {
 		for (const storedToken of storedTokens) {
-			if (await verifyPassword(refreshToken, storedToken.tokenHash)) {
+			if (
+				await verifyRefreshTokenHash(
+					refreshToken,
+					storedToken.tokenHash,
+				)
+			) {
 				return storedToken;
 			}
 		}

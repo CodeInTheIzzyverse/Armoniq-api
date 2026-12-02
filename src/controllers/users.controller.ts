@@ -23,9 +23,12 @@ import { RolesGuard } from '../guards/roles.guard';
 import { Roles } from '../decorators/roles.decorator';
 import { UserRole } from '../enums/user-role.enum';
 import { CurrentUser } from '../decorators/current-user.decorator';
+import { AddressResponseDto } from '../dto/addresses';
 import {
 	AccountDashboardDto,
 	ChangePasswordDto,
+	LoginAttemptResponseDto,
+	LoginAttemptsQueryDto,
 	UpdateProfileDto,
 	UpdateUserDto,
 	UsersQueryDto,
@@ -164,6 +167,73 @@ export class UsersController {
 		@Query() query: UsersQueryDto,
 	): Promise<PaginatedResponseDto<UserResponseDto>> {
 		return this.usersService.findAll(query);
+	}
+
+	@Get('login-attempts')
+	@Roles(UserRole.ADMIN)
+	@ApiOperation({
+		summary: 'List authentication login attempts (Admin only)',
+	})
+	@ApiResponse({
+		status: 200,
+		description: 'Login attempts retrieved successfully',
+	})
+	async getLoginAttempts(
+		@Query() query: LoginAttemptsQueryDto,
+	): Promise<PaginatedResponseDto<LoginAttemptResponseDto>> {
+		return this.usersService.getLoginAttempts(query);
+	}
+
+	@Get(':id')
+	@Roles(UserRole.ADMIN)
+	@ApiOperation({ summary: 'Get user profile by ID (Admin only)' })
+	@ApiResponse({
+		status: 200,
+		description: 'User retrieved successfully',
+		type: UserResponseDto,
+	})
+	@ApiResponse({
+		status: 404,
+		description: 'User not found',
+		type: ApiErrorResponse,
+	})
+	async findById(@Param('id') id: string): Promise<UserResponseDto> {
+		return this.usersService.findById(id);
+	}
+
+	@Get(':id/addresses')
+	@Roles(UserRole.ADMIN)
+	@ApiOperation({ summary: 'Get saved addresses for a user (Admin only)' })
+	@ApiResponse({
+		status: 200,
+		description: 'User addresses retrieved successfully',
+		type: [AddressResponseDto],
+	})
+	@ApiResponse({
+		status: 404,
+		description: 'User not found',
+		type: ApiErrorResponse,
+	})
+	async getUserAddresses(
+		@Param('id') id: string,
+	): Promise<AddressResponseDto[]> {
+		return this.usersService.getUserAddresses(id);
+	}
+
+	@Get(':id/login-attempts')
+	@Roles(UserRole.ADMIN)
+	@ApiOperation({
+		summary: 'List authentication login attempts for a user (Admin only)',
+	})
+	@ApiResponse({
+		status: 200,
+		description: 'User login attempts retrieved successfully',
+	})
+	async getUserLoginAttempts(
+		@Param('id') id: string,
+		@Query() query: LoginAttemptsQueryDto,
+	): Promise<PaginatedResponseDto<LoginAttemptResponseDto>> {
+		return this.usersService.getLoginAttempts(query, id);
 	}
 
 	@Patch(':id')
