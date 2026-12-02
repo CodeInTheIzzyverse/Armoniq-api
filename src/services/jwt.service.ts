@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { JwtService, JwtSignOptions } from '@nestjs/jwt';
@@ -58,12 +59,14 @@ export class JwtTokenService {
 		const accessToken = this.jwtService.sign(payload, {
 			secret: this.accessTokenSecret,
 			expiresIn: this.accessTokenExpiresIn as JwtSignOptions['expiresIn'],
+			jwtid: randomUUID(),
 		});
 
 		const refreshToken = this.jwtService.sign(payload, {
 			secret: this.refreshTokenSecret,
 			expiresIn: this
 				.refreshTokenExpiresIn as JwtSignOptions['expiresIn'],
+			jwtid: randomUUID(),
 		});
 
 		const accessTokenExpiresIn = this.parseExpiresIn(

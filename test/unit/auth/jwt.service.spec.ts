@@ -45,6 +45,21 @@ describe('JwtTokenService', () => {
 		expect(findById).toHaveBeenCalledWith(user.id);
 	});
 
+	it('generates distinct access and refresh tokens even within the same second via unique jti', async () => {
+		const realJwtService = new JwtService();
+		const realTokenService = new JwtTokenService(
+			realJwtService,
+			configService,
+			userRepository,
+		);
+
+		const first = await realTokenService.generateTokens(user.id);
+		const second = await realTokenService.generateTokens(user.id);
+
+		expect(first.accessToken).not.toBe(second.accessToken);
+		expect(first.refreshToken).not.toBe(second.refreshToken);
+	});
+
 	it('rejects token generation for an unknown user', async () => {
 		findById.mockResolvedValueOnce(null);
 
