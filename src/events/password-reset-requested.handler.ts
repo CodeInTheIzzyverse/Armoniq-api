@@ -16,10 +16,14 @@ export class PasswordResetRequestedHandler {
 
 	@OnEvent('password.reset.requested')
 	async handle(event: PasswordResetRequestedEvent): Promise<void> {
-		const frontendUrl =
-			this.configService.get<string>('frontendUrls', {
+		const frontendUrls =
+			this.configService.get<string[]>(
+				'app.frontendUrls' as keyof AppConfig,
+			) ||
+			this.configService.get<string[]>('frontendUrls', {
 				infer: true,
-			})?.[0] || 'http://localhost:3000';
+			});
+		const frontendUrl = frontendUrls?.[0] || 'http://localhost:3000';
 		const resetUrl = `${frontendUrl}/reset-password?token=${encodeURIComponent(event.resetToken)}&userId=${encodeURIComponent(event.userId)}`;
 		try {
 			await this.emailService.sendPasswordResetEmail(

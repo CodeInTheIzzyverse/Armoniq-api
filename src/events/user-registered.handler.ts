@@ -18,11 +18,18 @@ export class UserRegisteredHandler {
 	async handleUserRegisteredEvent(event: UserRegisteredEvent): Promise<void> {
 		const { userId, email, firstName, verificationToken } = event;
 
-		const frontendUrl =
-			this.configService.get<string>('frontendUrls', {
+		const frontendUrls =
+			this.configService.get<string[]>(
+				'app.frontendUrls' as keyof AppConfig,
+			) ||
+			this.configService.get<string[]>('frontendUrls', {
 				infer: true,
-			})?.[0] || 'http://localhost:3000';
+			});
+		const frontendUrl = frontendUrls?.[0] || 'http://localhost:3000';
 		const apiPrefix =
+			this.configService.get<string>(
+				'app.apiPrefix' as keyof AppConfig,
+			) ||
 			this.configService.get<string>('apiPrefix', { infer: true }) ||
 			'api';
 

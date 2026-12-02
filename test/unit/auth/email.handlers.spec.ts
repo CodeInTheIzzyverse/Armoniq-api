@@ -13,9 +13,11 @@ describe('authentication email handlers', () => {
 		sendPasswordResetEmail: vi.fn().mockResolvedValue(undefined),
 	} as unknown as EmailService;
 	const configService = {
-		get: vi.fn((key: string) =>
-			key === 'frontendUrls' ? ['https://armoniq.example'] : 'api',
-		),
+		get: vi.fn((key: string) => {
+			if (key === 'app.frontendUrls') return ['https://armoniq.example'];
+			if (key === 'app.apiPrefix') return 'api';
+			return undefined;
+		}),
 	} as unknown as ConfigService<AppConfig>;
 
 	it('builds and sends an email verification link through Resend adapter', async () => {
@@ -37,7 +39,7 @@ describe('authentication email handlers', () => {
 		expect(sendVerification).toHaveBeenCalledWith(
 			'user@example.com',
 			'John',
-			expect.stringContaining('verification-token'),
+			'https://armoniq.example/api/v1/auth/verify-email?token=verification-token&userId=user-id',
 		);
 	});
 
@@ -60,7 +62,7 @@ describe('authentication email handlers', () => {
 		expect(sendReset).toHaveBeenCalledWith(
 			'user@example.com',
 			'John',
-			expect.stringContaining('reset-token'),
+			'https://armoniq.example/reset-password?token=reset-token&userId=user-id',
 		);
 	});
 });

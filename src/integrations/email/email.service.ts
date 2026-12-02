@@ -130,8 +130,13 @@ export class EmailService {
 			});
 
 			if (result.error) {
+				this.logger.error(
+					`Resend rejected email "${subject}" to ${to} (from: ${this.fromEmail}): ${JSON.stringify(result.error)}`,
+				);
 				throw new Error('Failed to send email');
 			}
+
+			this.logger.log(`Email "${subject}" sent successfully to ${to}`);
 		} catch (error) {
 			this.logger.error(`Failed to send email to ${to}`, error);
 			throw new Error('Failed to send email');
