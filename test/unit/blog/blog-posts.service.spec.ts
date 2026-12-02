@@ -142,8 +142,20 @@ describe('BlogPostsService', () => {
 			expect(result.id).toBe(mockPostId);
 		});
 
-		it('should throw NotFoundException if slug not found', async () => {
+		it('should fall back to finding by ID when slug lookup returns null', async () => {
 			mockBlogPostRepository.findBySlug.mockResolvedValue(null);
+			mockBlogPostRepository.findById.mockResolvedValue(mockPost);
+
+			const result = await service.getPostBySlug(mockPostId);
+			expect(mockBlogPostRepository.findById).toHaveBeenCalledWith(
+				mockPostId,
+			);
+			expect(result.id).toBe(mockPostId);
+		});
+
+		it('should throw NotFoundException if neither slug nor ID is found', async () => {
+			mockBlogPostRepository.findBySlug.mockResolvedValue(null);
+			mockBlogPostRepository.findById.mockResolvedValue(null);
 
 			await expect(service.getPostBySlug('unknown')).rejects.toThrow(
 				NotFoundException,

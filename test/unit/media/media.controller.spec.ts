@@ -1,10 +1,12 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { Test, TestingModule } from '@nestjs/testing';
 import { BadRequestException } from '@nestjs/common';
+import { plainToInstance } from 'class-transformer';
+import { validate } from 'class-validator';
 import { MediaController } from '../../../src/controllers/media.controller';
 import { MediaService } from '../../../src/services/media.service';
 import { UserRole } from '../../../src/enums/user-role.enum';
-import { MediaFolder } from '../../../src/dto/media';
+import { DeleteMediaDto, MediaFolder } from '../../../src/dto/media';
 
 describe('MediaController', () => {
 	let controller: MediaController;
@@ -134,6 +136,12 @@ describe('MediaController', () => {
 				'armoniq/products/gibson',
 			);
 			expect(result).toEqual(response);
+		});
+
+		it('allows an empty DeleteMediaDto body when publicId is supplied as a query param', async () => {
+			const dto = plainToInstance(DeleteMediaDto, {});
+			const errors = await validate(dto);
+			expect(errors).toHaveLength(0);
 		});
 	});
 });

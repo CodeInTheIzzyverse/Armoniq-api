@@ -139,11 +139,14 @@ export class BlogPostsService {
 		};
 	}
 
-	async getPostBySlug(slug: string): Promise<BlogPostResponseDto> {
-		const post = await this.blogPostRepository.findBySlug(slug);
+	async getPostBySlug(slugOrId: string): Promise<BlogPostResponseDto> {
+		let post = await this.blogPostRepository.findBySlug(slugOrId);
+		if (!post) {
+			post = await this.blogPostRepository.findById(slugOrId);
+		}
 		if (!post) {
 			throw new NotFoundException(
-				`Blog post with slug or ID "${slug}" not found`,
+				`Blog post with slug or ID "${slugOrId}" not found`,
 			);
 		}
 
