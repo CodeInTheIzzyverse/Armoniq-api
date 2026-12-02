@@ -5,11 +5,20 @@ import { EmailService } from '../../../src/integrations/email/email.service';
 import { buildEmailVerificationTemplate } from '../../../src/integrations/email/templates/email-verification.template';
 import { buildPasswordResetTemplate } from '../../../src/integrations/email/templates/password-reset.template';
 
-const { send } = vi.hoisted(() => ({ send: vi.fn() }));
+const { send, axiosPost } = vi.hoisted(() => ({
+	send: vi.fn(),
+	axiosPost: vi.fn(),
+}));
 
 vi.mock('resend', () => ({
 	Resend: class {
 		emails = { send };
+	},
+}));
+
+vi.mock('axios', () => ({
+	default: {
+		post: axiosPost,
 	},
 }));
 
@@ -18,7 +27,9 @@ describe('EmailService and templates', () => {
 
 	beforeEach(() => {
 		send.mockReset();
+		axiosPost.mockReset();
 		send.mockResolvedValue({ data: { id: 'email-id' }, error: null });
+		axiosPost.mockResolvedValue({ data: { ok: true } });
 		service = new EmailService({
 			get: vi.fn((key: string) => {
 				if (key === 'resendApiKey') return 'resend-key';
@@ -122,5 +133,76 @@ describe('EmailService and templates', () => {
 			),
 		).resolves.toBeUndefined();
 		expect(send).not.toHaveBeenCalled();
+		expect(axiosPost).not.toHaveBeenCalled();
+	});
+
+	it('sends emails via Google Apps Script webhook when GAS_MAIL_WEBHOOK_URL is configured (taking priority over Resend)', async () => {
+		const gasService = new EmailService({
+			get: vi.fn((key: string) => {
+				if (key === 'email.gasWebhookUrl') {
+					return 'https://script.google.com/macros/s/test-deploy-id/exec';
+				}
+				if (key === 'email.gasWebhookSecret') {
+					return 'super-secret-token';
+				}
+				if (key === 'email.resendApiKey') return 'resend-key';
+				if (key === 'email.mailFromName') return 'Armoniq';
+				return undefined;
+			}),
+		} as unknown as ConfigService<EmailConfig>);
+
+		await gasService.sendEmailVerificationEmail(
+			'customer@outlook.com',
+			'Isabela',
+			'https://armoniq.vercel.app/api/v1/auth/verify-email?token=abc',
+		);
+
+		expect(send).not.toHaveBeenCalled();
+		expect(axiosPost).toHaveBeenCalledWith(
+			'https://script.google.com/macros/s/test-deploy-id/exec',
+			expect.objectContaining({
+				secret: 'super-secret-token',
+				to: 'customer@outlook.com',
+				subject: 'Verify your Armoniq email',
+				fromName: 'Armoniq',
+				html: expect.stringContaining('token=abc'),
+			}),
+			expect.objectContaining({
+				headers: { 'Content-Type': 'application/json' },
+				timeout: 15_000,
+			}),
+		);
+	});
+
+	it('throws when Google Apps Script webhook returns ok: false or rejects', async () => {
+		const gasService = new EmailService({
+			get: vi.fn((key: string) => {
+				if (key === 'gasWebhookUrl') {
+					return 'https://script.google.com/macros/s/test-deploy-id/exec';
+				}
+				if (key === 'gasWebhookSecret') return 'secret';
+				return undefined;
+			}),
+		} as unknown as ConfigService<EmailConfig>);
+
+		axiosPost.mockResolvedValueOnce({
+			data: { ok: false, error: 'Unauthorized' },
+		});
+		await expect(
+			gasService.sendEmailVerificationEmail(
+				'customer@outlook.com',
+				'Isabela',
+				'https://example.com/verify',
+			),
+		).rejects.toThrow('Failed to send email');
+
+		axiosPost.mockRejectedValueOnce(new Error('Network error'));
+		await expect(
+			gasService.sendWelcomeEmail(
+				'customer@outlook.com',
+				'Isabela',
+				'https://example.com/verify',
+			),
+		).rejects.toThrow('Failed to send welcome email');
 	});
 });

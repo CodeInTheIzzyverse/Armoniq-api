@@ -5,6 +5,7 @@ import {
 	IsOptional,
 	IsString,
 	IsUrl,
+	ValidateIf,
 	validateSync,
 } from 'class-validator';
 
@@ -95,6 +96,18 @@ class EnvironmentVariables {
 	@IsString()
 	@IsOptional()
 	MAIL_FROM_NAME?: string;
+
+	@ValidateIf(
+		(_obj: unknown, value: unknown) =>
+			typeof value === 'string' && value.trim().length > 0,
+	)
+	@IsUrl()
+	@IsOptional()
+	GAS_MAIL_WEBHOOK_URL?: string;
+
+	@IsString()
+	@IsOptional()
+	GAS_MAIL_WEBHOOK_SECRET?: string;
 
 	@IsString()
 	@IsOptional()
