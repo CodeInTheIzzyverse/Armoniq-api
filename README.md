@@ -4,10 +4,10 @@
 
 > RESTful backend API for Armoniq, a fictional music store ecommerce platform, built with NestJS, TypeScript, MongoDB Atlas, and a security-focused architecture.
 
-**Status:** In Development  
+**Status:** Production Ready  
 **Platform:** REST API  
 **Language:** TypeScript  
-**Repository:** [GitHub](https://github.com/Isa-Bedoya-UdeA/Armoniq-api)
+**Repository:** [GitHub](https://github.com/CodeInTheIzzyverse/Armoniq-api)
 
 ## Overview
 
@@ -215,24 +215,6 @@ Swagger/OpenAPI documentation is exposed by the running API according to the con
 ### Swagger / API Documentation
 
 ![Swagger API documentation](docs/assets/screenshots/swagger.png)
-
-### API / Postman
-
-![Postman API collection](docs/assets/screenshots/postman.png)
-
-> Screenshots are placeholders and should be replaced with real project captures as development progresses.
-
-## Demo
-
-The project demo video should be stored at:
-
-```text
-docs/assets/demo/
-```
-
-Example:
-
-![API demo](docs/assets/demo/api-demo.mp4)
 
 ## Development
 
