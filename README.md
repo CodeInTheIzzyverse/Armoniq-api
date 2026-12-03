@@ -60,7 +60,7 @@ The project is intentionally designed as a realistic portfolio application, emph
 | API Documentation | ![Swagger](https://img.shields.io/badge/-Swagger-%23Clojure?style=for-the-badge&logo=swagger&logoColor=white) / ![OpenAPI Specification](https://img.shields.io/badge/openapiinitiative-%23000000.svg?style=for-the-badge&logo=openapiinitiative&logoColor=white) |
 | Events | NestJS Event Emitter |
 | Media | Cloudinary |
-| Email | Resend |
+| Email | Google Apps Script (HTTPS Webhook) / Resend (optional) |
 | Payments | Wompi Sandbox |
 | HTTP Client | Axios |
 | IDs | UUID |
@@ -137,14 +137,14 @@ External services required for local development depend on the feature being tes
 
 - MongoDB Atlas.
 - Cloudinary.
-- Resend.
+- Google Apps Script HTTPS Webhook (or Resend with a custom verified domain).
 - Wompi Sandbox.
 - Google Maps credentials where API functionality requires map-related data.
 
 ### Clone the Repository
 
 ```bash
-git clone https://github.com/Isa-Bedoya-UdeA/Armoniq-api.git
+git clone https://github.com/CodeInTheIzzyverse/Armoniq-api.git
 cd Armoniq-api
 ```
 
